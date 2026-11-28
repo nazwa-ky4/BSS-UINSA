@@ -1,0 +1,10 @@
+{
+  "description": "Provides a design experience based on the supplied reference file, helping users view and use a layout tailored to their needs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

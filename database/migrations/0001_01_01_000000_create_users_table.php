@@ -7,16 +7,17 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations - users table according to PDM ERD.
      */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('nama_lengkap', 120);
+            $table->string('email', 120)->unique();
+            $table->string('password_hash', 255);
+            $table->string('role', 20)->default('nasabah'); // nasabah, petugas, bendahara, admin, ketua
+            $table->string('status_akun', 15)->default('Aktif'); // Aktif, Nonaktif
             $table->rememberToken();
             $table->timestamps();
         });
@@ -42,8 +43,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };
