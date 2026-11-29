@@ -6,12 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class DanaTabunganNasabah extends Model
 {
-    protected $table = 'dana_tabungan_nasabahs';
+    public const CREATED_AT = null;
 
-    protected $fillable = ['total_dana'];
+    protected $table = 'dana_tabungan_nasabah';
+
+    protected $fillable = ['total_dana', 'updated_at'];
 
     protected function casts(): array
     {
-        return ['total_dana' => 'decimal:2'];
+        return [
+            'total_dana' => 'decimal:2',
+            'updated_at' => 'datetime',
+        ];
     }
 }

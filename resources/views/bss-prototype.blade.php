@@ -20,15 +20,15 @@
                 ['Profil Saya', '/portal/nasabah/profil'],
             ],
         ],
-        'petugas' => [
+        'petugas_piket' => [
             'name' => 'Fikri Ramadhan',
             'initials' => 'FR',
             'label' => 'Petugas Piket',
             'menu' => [
-                ['Dashboard', '/portal/petugas/dashboard'],
-                ['Input Setoran', '/portal/petugas/input-setoran'],
-                ['Riwayat Setoran', '/portal/petugas/riwayat-setoran'],
-                ['Sandi dan Harga', '/portal/petugas/harga-acuan'],
+                ['Dashboard', '/portal/petugas_piket/dashboard'],
+                ['Input Setoran', '/portal/petugas_piket/input-setoran'],
+                ['Riwayat Setoran', '/portal/petugas_piket/riwayat-setoran'],
+                ['Sandi dan Harga', '/portal/petugas_piket/harga-acuan'],
             ],
         ],
         'bendahara' => [
@@ -92,7 +92,7 @@
                 ['Pencairan PC-0042', 'Rp 25.000 melalui transfer', 'Dibayar'],
             ],
         ],
-        'petugas' => [
+        'petugas_piket' => [
             'title' => 'Dashboard Petugas',
             'description' => 'Pantau pelayanan dan setoran yang Anda catat hari ini.',
             'metrics' => [
@@ -171,13 +171,13 @@
             'headers' => ['Jenis', 'Kategori', 'Kode', 'Harga'],
             'rows' => [['Kardus', 'Kertas', 'A01', 'Rp 1.000/kg'], ['Kertas HVS', 'Kertas', 'A04', 'Rp 1.500/kg'], ['Botol PET', 'Plastik', 'B03', 'Rp 2.500/kg'], ['Kaleng Aluminium', 'Logam', 'C02', 'Rp 8.000/kg']],
         ],
-        'portal/petugas/riwayat-setoran' => [
+        'portal/petugas_piket/riwayat-setoran' => [
             'title' => 'Riwayat Setoran', 'role' => 'Petugas Piket',
             'description' => 'Setoran yang dibuat dan dapat Anda akses.',
             'headers' => ['ID Setoran', 'Tanggal', 'Nasabah', 'Berat', 'Estimasi', 'Status'],
             'rows' => [['ST-240601', '12 Jun 2025', 'Alya Rahma', '2,50 kg', 'Rp 2.500', 'Menunggu'], ['ST-240600', '12 Jun 2025', 'M. Iqbal', '5,20 kg', 'Rp 8.750', 'Menunggu'], ['ST-240598', '10 Jun 2025', 'Siti Aminah', '1,80 kg', 'Rp 4.500', 'Terkunci']],
         ],
-        'portal/petugas/harga-acuan' => [
+        'portal/petugas_piket/harga-acuan' => [
             'title' => 'Sandi dan Harga', 'role' => 'Petugas Piket',
             'description' => 'Daftar jenis, kategori, kode, dan harga sampah. Hanya Admin yang dapat mengubah data.',
             'headers' => ['Jenis', 'Kategori', 'Kode', 'Harga'],
@@ -293,7 +293,7 @@
         'masuk' => 'Masuk ke portal BSS',
         'portal/nasabah/pencairan' => 'Pencairan Saldo',
         'portal/nasabah/profil' => 'Profil Saya',
-        'portal/petugas/input-setoran' => 'Input Setoran',
+        'portal/petugas_piket/input-setoran' => 'Input Setoran',
         'portal/bendahara/periode' => 'Periode Pengepulan',
         'portal/bendahara/impor' => 'Impor Data Historis',
         'portal/admin/impor' => 'Impor Data Keanggotaan',
@@ -421,19 +421,52 @@
                 <a href="/" class="text-sm font-medium text-[#087a59]">← Kembali ke beranda</a>
                 <div class="mt-7 text-center">
                     <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#087a59] text-2xl text-white">♻</span>
-                    <p class="mt-5 text-sm font-semibold text-[#168262]">Portal pengguna</p>
+                    <p id="portal-role-label" class="mt-5 text-sm font-semibold text-[#168262]">Portal pengguna</p>
                     <h1 class="mt-2 text-3xl font-semibold">Masuk ke portal BSS</h1>
                     <p class="mt-3 text-sm leading-6 text-[#738078]">Peran dan dashboard ditentukan otomatis dari akun yang terdaftar, bukan dipilih pengguna.</p>
                 </div>
-                <form class="mt-7 space-y-4">
-                    <label class="block text-sm font-medium">Email atau username<input class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="alya.rahma"></label>
-                    <label class="block text-sm font-medium">Kata sandi<input type="password" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="demobss"></label>
-                    <button type="button" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white">Masuk ke Portal →</button>
+                <form method="POST" action="{{ url('/masuk') }}" class="mt-7 space-y-4">
+                    @csrf
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+                    <label class="block text-sm font-medium">Email atau username<input id="login-email" name="email" type="email" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="{{ old('email', 'nasabah@bss.uinsa.ac.id') }}"></label>
+                    <label class="block text-sm font-medium">Kata sandi<input name="password" type="password" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="demobss"></label>
+                    <button type="submit" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white">Masuk ke Portal →</button>
                     <button type="button" class="w-full text-center text-sm font-medium text-[#087a59]">Lupa kata sandi?</button>
                 </form>
                 <div class="mt-7 border-t border-[#edf0eb] pt-5">
                     <p class="text-center text-xs font-semibold uppercase tracking-widest text-[#859189]">Pratinjau desain portal</p>
-                    <div class="mt-3 flex flex-wrap justify-center gap-2">@foreach (['Nasabah' => 'nasabah', 'Petugas Piket' => 'petugas', 'Bendahara' => 'bendahara', 'Admin' => 'admin', 'Ketua' => 'ketua'] as $label => $previewRole)<a class="rounded-full border border-[#dce4dc] px-3 py-2 text-xs font-semibold text-[#37614e] hover:bg-[#f1f5ef]" href="/portal/{{ $previewRole }}/dashboard">{{ $label }}</a>@endforeach</div>
+                    <div class="mt-3 flex flex-wrap justify-center gap-2">@foreach (['Nasabah' => 'nasabah', 'Petugas Piket' => 'petugas', 'Bendahara' => 'bendahara', 'Admin' => 'admin', 'Ketua' => 'ketua'] as $label => $previewRole)<button type="button" data-role-btn data-role-label="Portal {{ $label }}" data-role-email="{{ $previewRole }}@bss.uinsa.ac.id" class="rounded-full border border-[#dce4dc] px-3 py-2 text-xs font-semibold text-[#37614e] hover:bg-[#f1f5ef]">{{ $label }}</button>@endforeach</div>
+                    <script>
+                        (function () {
+                            const labelEl = document.getElementById('portal-role-label');
+                            const emailEl = document.getElementById('login-email');
+                            const buttons = document.querySelectorAll('[data-role-btn]');
+                            if (!labelEl || !buttons.length) return;
+                            buttons.forEach(function (btn) {
+                                btn.addEventListener('click', function () {
+                                    labelEl.textContent = btn.getAttribute('data-role-label') || 'Portal pengguna';
+                                    if (emailEl && btn.getAttribute('data-role-email')) {
+                                        emailEl.value = btn.getAttribute('data-role-email');
+                                    }
+                                    buttons.forEach(function (b) {
+                                        b.classList.remove('bg-[#087a59]', 'text-white', 'border-[#087a59]');
+                                        b.classList.add('border-[#dce4dc]', 'text-[#37614e]');
+                                    });
+                                    btn.classList.remove('border-[#dce4dc]', 'text-[#37614e]');
+                                    btn.classList.add('bg-[#087a59]', 'text-white', 'border-[#087a59]');
+                                });
+                            });
+                        })();
+                    </script>
                     <p class="mt-4 text-center text-xs leading-5 text-[#87938c]">Tautan pratinjau hanya untuk demonstrasi desain dan bukan pemilihan peran saat login.</p>
                 </div>
             </section>
@@ -460,7 +493,7 @@
                     <summary class="cursor-pointer list-none rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-semibold text-[#37614e]">Menu</summary>
                     <nav class="absolute right-0 top-12 z-30 flex w-64 flex-col rounded-xl border border-[#e3e9e2] bg-white p-2 shadow-xl">
                         @foreach ($role['menu'] as $item)<a class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#f1f5ef]" href="{{ $item[1] }}">{{ $item[0] }}</a>@endforeach
-                        <a class="rounded-lg px-3 py-2.5 text-sm text-[#9a483e] hover:bg-red-50" href="/masuk">Keluar dari portal</a>
+                        <form method="POST" action="{{ url('/keluar') }}" class="inline">@csrf<button type="submit" class="rounded-lg px-3 py-2.5 text-sm text-[#9a483e] hover:bg-red-50 w-full text-left">Keluar dari portal</button></form>
                     </nav>
                 </details>
             </div>
@@ -482,7 +515,7 @@
                     <p class="mt-1 text-xs leading-5 text-[#748078]">Lihat panduan penggunaan portal BSS.</p>
                     <button type="button" class="mt-3 text-xs font-semibold text-[#087a59]">Buka panduan →</button>
                 </div>
-                <a href="/masuk" class="mt-4 block px-2 py-2 text-sm font-medium text-[#9a483e]">Keluar dari portal</a>
+                <form method="POST" action="{{ url('/keluar') }}" class="mt-4">@csrf<button type="submit" class="block px-2 py-2 text-sm font-medium text-[#9a483e] w-full text-left">Keluar dari portal</button></form>
             </div>
         </aside>
 
@@ -494,13 +527,14 @@
 
             <main class="mx-auto max-w-7xl space-y-6 px-5 py-7 sm:px-8 sm:py-9">
                 @if (str_ends_with($path, '/dashboard'))
+                    @php $dl = $dashboardLive ?? $dashboard; @endphp
                     <section>
                         <p class="text-sm font-semibold text-[#168262]">{{ $role['label'] }}</p>
-                        <h1 class="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{{ $dashboard['title'] }}</h1>
-                        <p class="mt-2 text-sm text-[#738078]">{{ $dashboard['description'] }}</p>
+                        <h1 class="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{{ $dl['title'] }}</h1>
+                        <p class="mt-2 text-sm text-[#738078]">{{ $dl['description'] }}</p>
                     </section>
                     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                        @foreach ($dashboard['metrics'] as $index => $metric)
+                        @foreach ($dl['metrics'] as $index => $metric)
                             <article class="rounded-2xl border border-[#e3e9e2] bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between"><span class="text-sm text-[#718078]">{{ $metric[0] }}</span><span class="flex size-9 items-center justify-center rounded-xl {{ $index % 2 ? 'bg-[#fff1d9] text-[#c07a20]' : 'bg-[#e7f2e9] text-[#087a59]' }}">↗</span></div>
                                 <strong class="mt-4 block text-2xl tracking-tight">{{ $metric[1] }}</strong>
@@ -515,27 +549,247 @@
                                 <a class="text-sm font-semibold text-[#087a59]" href="{{ $role['menu'][1][1] }}">Lihat semua →</a>
                             </div>
                             <div class="mt-5 divide-y divide-[#edf0eb]">
-                                @foreach ($dashboard['activity'] as $activity)
+                                @foreach ($dl['activity'] as $activity)
                                     <a class="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0" href="{{ $role['menu'][1][1] }}">
                                         <span><strong class="block text-sm">{{ $activity[0] }}</strong><span class="mt-1 block text-xs text-[#738078]">{{ $activity[1] }}</span></span>
                                         <span class="shrink-0 rounded-full bg-[#edf6ee] px-3 py-1 text-xs font-semibold text-[#28704f]">{{ $activity[2] }}</span>
                                     </a>
                                 @endforeach
+                                @if (empty($dl['activity']))
+                                    <p class="py-4 text-center text-sm text-[#738078]">Tidak ada aktivitas terbaru.</p>
+                                @endif
                             </div>
                         </div>
+                        @php $pb = $dl['periodeBerjalan'] ?? null; @endphp
                         <aside class="rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-6">
-                            <div class="flex items-start justify-between"><div><h2 class="font-semibold">Periode Berjalan</h2><p class="mt-1 text-sm text-[#738078]">Juni II 2025</p></div><span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Draf</span></div>
+                            <div class="flex items-start justify-between"><div><h2 class="font-semibold">Akumulasi Berjalan</h2><p class="mt-1 text-sm text-[#738078]">Menuju cut-off 1.000 kg otomatis</p></div><span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{{ $pb['status'] ?? 'Terbuka' }}</span></div>
                             <div class="mt-6 grid grid-cols-2 gap-4">
-                                <div class="rounded-xl bg-[#f6f8f5] p-4"><span class="text-xs text-[#78857d]">Setoran masuk</span><strong class="mt-1 block text-sm">18 transaksi</strong></div>
-                                <div class="rounded-xl bg-[#f6f8f5] p-4"><span class="text-xs text-[#78857d]">Total berat</span><strong class="mt-1 block text-sm">42,50 kg</strong></div>
+                                <div class="rounded-xl bg-[#f6f8f5] p-4"><span class="text-xs text-[#78857d]">Setoran masuk</span><strong class="mt-1 block text-sm">{{ $pb['jumlah_setoran'] ?? 0 }} transaksi</strong></div>
+                                <div class="rounded-xl bg-[#f6f8f5] p-4"><span class="text-xs text-[#78857d]">Total berat</span><strong class="mt-1 block text-sm">{{ number_format((float) ($pb['total_berat_kg'] ?? 0), 2, ',', '.') }} kg</strong></div>
                             </div>
-                            <p class="mt-4 text-xs leading-5 text-[#87938c]">Cut-off 20 Juni. Data masih dapat berubah sebelum periode dikunci.</p>
+                            @if ($pb)
+                                <div class="mt-4">
+                                    <div class="h-2.5 w-full rounded-full bg-[#edf0eb]"><div class="h-2.5 rounded-full bg-[#087a59]" style="width: {{ $pb['persen'] }}%"></div></div>
+                                    <p class="mt-2 text-xs text-[#87938c]">{{ $pb['persen'] }}% menuju 1.000 kg.</p>
+                                </div>
+                            @endif
                         </aside>
                     </section>
+                                @elseif (str_ends_with($path, '/harga-acuan'))
+                    @include('portal.harga-acuan')
+                @elseif ($path === 'portal/nasabah/buku-tabungan')
+                    @include('portal.nasabah-buku-tabungan')
+                @elseif ($path === 'portal/nasabah/profil')
+                    @include('portal.nasabah-profil')
+                @elseif ($path === 'portal/petugas_piket/riwayat-setoran')
+                    @include('portal.petugas-riwayat-setoran')
+                @elseif ($path === 'portal/bendahara/pendaftaran')
+                    @include('portal.bendahara-pendaftaran')
+                @elseif (in_array($path, ['portal/bendahara/periode', 'portal/ketua/pengesahan']))
+                    @include('portal.periode')
+                @elseif (in_array($path, ['portal/bendahara/kas', 'portal/ketua/buku-kas']))
+                    @include('portal.bendahara-kas')
+                @elseif ($path === 'portal/admin/pengguna')
+                    @include('portal.admin-pengguna')
+                @elseif (in_array($path, ['portal/admin/audit', 'portal/ketua/audit']))
+                    @include('portal.audit')
+                @elseif (in_array($path, ['portal/bendahara/buku-tabungan', 'portal/ketua/buku-tabungan', 'portal/admin/buku-tabungan']))
+                    @include('portal.dana-tabungan')
+                @elseif (in_array($path, ['portal/bendahara/laporan', 'portal/ketua/laporan']))
+                    @include('portal.laporan')
+                @elseif ($path === 'portal/bendahara/pencairan')
+                    <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                        <div>
+                            <p class="text-sm font-semibold text-[#168262]">Bendahara</p>
+                            <h1 class="mt-1 text-3xl font-semibold tracking-tight">Pengajuan Pencairan</h1>
+                            <p class="mt-2 max-w-3xl text-sm leading-6 text-[#738078]">Verifikasi pengajuan nasabah, terbitkan kode verifikasi, dan selesaikan serah terima pembayaran.</p>
+                        </div>
+                    </section>
+
+                    @if (session('success'))
+                        <div class="rounded-2xl border border-[#b7dec2] bg-[#edf7ef] px-4 py-3 text-sm font-medium text-[#1b5e3b]">{{ session('success') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-2xl border border-[#f2c6c2] bg-[#fdf1f0] px-4 py-3 text-sm font-medium text-[#9a3b33]">{{ session('error') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="rounded-2xl border border-[#f2c6c2] bg-[#fdf1f0] px-4 py-3 text-sm text-[#9a3b33]">
+                            @foreach ($errors->all() as $err)<p>{{ $err }}</p>@endforeach
+                        </div>
+                    @endif
+
+                    <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5 shadow-sm">
+                        <h2 class="text-base font-semibold">Serah Terima Pencairan (Cek Kode Verifikasi)</h2>
+                        <p class="mt-1 text-xs text-[#738078]">Masukkan kode verifikasi yang ditunjukkan nasabah untuk melihat detail pengajuan yang berstatus Disetujui dan menyelesaikan serah terima.</p>
+                        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <input id="cek-kode-input" type="text" placeholder="Contoh: A1B2C3D4E5F6" class="w-full rounded-xl border border-[#dce4dc] px-4 py-2.5 text-sm uppercase tracking-wider sm:max-w-xs">
+                            <button id="cek-kode-btn" type="button" class="rounded-xl bg-[#087a59] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Cek Kode</button>
+                        </div>
+                        <div id="cek-kode-error" class="mt-3 hidden rounded-xl border border-[#f2c6c2] bg-[#fdf1f0] px-4 py-3 text-sm text-[#9a3b33]"></div>
+                        <div id="cek-kode-result" class="mt-4 hidden rounded-xl border border-[#dce9dd] bg-[#f8fbf7] p-4">
+                            <div class="grid gap-3 text-sm sm:grid-cols-4">
+                                <div><span class="block text-xs text-[#738078]">No. Pengajuan</span><strong id="ck-no">-</strong></div>
+                                <div><span class="block text-xs text-[#738078]">Nasabah</span><strong id="ck-nasabah">-</strong><span id="ck-rek" class="block text-xs text-[#738078]"></span></div>
+                                <div><span class="block text-xs text-[#738078]">Nominal</span><strong id="ck-nominal">-</strong></div>
+                                <div><span class="block text-xs text-[#738078]">Status</span><strong id="ck-status" class="text-[#087a59]">-</strong></div>
+                            </div>
+                            <form id="serah-terima-form" method="POST" action="" class="mt-4 flex items-center justify-end">
+                                @csrf
+                                <input id="serah-terima-kode" type="hidden" name="kode_verifikasi" value="">
+                                <button type="submit" class="rounded-xl bg-[#087a59] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Konfirmasi Serah Terima (Selesai)</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="overflow-hidden rounded-2xl border border-[#e3e9e2] bg-white shadow-sm">
+                        <form method="GET" action="{{ url('/portal/bendahara/pencairan') }}" class="flex flex-col gap-3 border-b border-[#edf0eb] p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <label class="flex min-w-0 items-center gap-2 rounded-xl border border-[#dce4dc] px-3 py-2.5 sm:w-80">
+                                <span class="text-[#87938c]">⌕</span>
+                                <input name="q" value="{{ request('q') }}" class="min-w-0 flex-1 border-0 p-0 text-sm outline-none focus:ring-0" placeholder="Cari no. pengajuan atau nasabah...">
+                            </label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select name="status" class="rounded-xl border border-[#dce4dc] bg-white px-3 py-2.5 text-sm">
+                                    <option value="">Semua status</option>
+                                    @foreach (['Diajukan', 'Disetujui', 'Ditolak', 'Selesai'] as $st)
+                                        <option value="{{ $st }}" @selected(request('status') === $st)>{{ $st }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="rounded-xl border border-[#dce4dc] px-4 py-2.5 text-sm font-semibold text-[#37614e] hover:bg-[#f4f7f3]">Filter</button>
+                            </div>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[780px] text-left text-sm">
+                                <thead class="bg-[#f7f9f6] text-xs uppercase tracking-wide text-[#78857d]">
+                                    <tr>
+                                        <th class="px-4 py-4 font-semibold">No. Pengajuan</th>
+                                        <th class="px-4 py-4 font-semibold">Nasabah</th>
+                                        <th class="px-4 py-4 font-semibold">Nominal</th>
+                                        <th class="px-4 py-4 font-semibold">Metode</th>
+                                        <th class="px-4 py-4 font-semibold">Tanggal</th>
+                                        <th class="px-4 py-4 font-semibold">Status</th>
+                                        <th class="px-4 py-4 font-semibold">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#edf0eb]">
+                                    @forelse ($pencairanList ?? [] as $item)
+                                        <tr class="text-[#40554b] hover:bg-[#fbfcfa]">
+                                            <td class="whitespace-nowrap px-4 py-4 font-medium">{{ $item->no_pengajuan ?? 'PC-'.$item->id }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                <span class="block font-medium">{{ $item->nasabah?->user?->nama_lengkap ?? '-' }}</span>
+                                                <span class="text-xs text-[#78857d]">{{ $item->nasabah?->no_rekening ?? '-' }}</span>
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-4 font-medium">Rp {{ number_format((float) $item->nominal, 0, ',', '.') }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4">{{ $item->metode_pencairan ?? 'Tunai' }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4">{{ $item->created_at?->format('d M Y') ?? '-' }}</td>
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $item->status === 'Selesai' ? 'bg-[#e7f2e9] text-[#28704f]' : ($item->status === 'Disetujui' ? 'bg-blue-50 text-blue-700' : ($item->status === 'Ditolak' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800')) }}">{{ $item->status }}</span>
+                                            </td>
+                                            <td class="whitespace-nowrap px-4 py-4">
+                                                @if ($item->status === 'Diajukan')
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <form method="POST" action="{{ url('/pencairan/' . $item->id . '/setujui') }}">
+                                                            @csrf
+                                                            <button type="submit" class="rounded-lg bg-[#e8f3e9] px-3 py-1.5 text-xs font-semibold text-[#087a59] hover:bg-[#d6ebd9]">Setujui</button>
+                                                        </form>
+                                                        <details class="relative">
+                                                            <summary class="cursor-pointer list-none rounded-lg border border-[#f2c6c2] px-3 py-1.5 text-xs font-semibold text-[#9a3b33] hover:bg-red-50">Tolak</summary>
+                                                            <form method="POST" action="{{ url('/pencairan/' . $item->id . '/tolak') }}" class="mt-2 flex items-center gap-2">
+                                                                @csrf
+                                                                <input type="text" name="alasan" required placeholder="Alasan penolakan..." class="w-44 rounded-lg border border-[#dce4dc] px-2.5 py-1.5 text-xs">
+                                                                <button type="submit" class="rounded-lg bg-[#9a3b33] px-3 py-1.5 text-xs font-semibold text-white">Kirim</button>
+                                                            </form>
+                                                        </details>
+                                                    </div>
+                                                @elseif ($item->status === 'Disetujui')
+                                                    <span class="text-xs text-[#738078]">Menunggu serah terima kode</span>
+                                                @elseif ($item->status === 'Ditolak')
+                                                    <span class="text-xs text-[#9a3b33]">{{ $item->alasan_penolakan ?? 'Ditolak' }}</span>
+                                                @else
+                                                    <span class="text-xs text-[#28704f]">Selesai {{ $item->selesai_at?->format('d/m/Y') }}</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="px-4 py-8 text-center text-sm text-[#78857d]">Belum ada pengajuan pencairan.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (isset($pencairanList))
+                            <div class="flex items-center justify-between border-t border-[#edf0eb] px-4 py-3 text-xs text-[#78857d]">
+                                <span>Menampilkan {{ $pencairanList->count() }} dari {{ $pencairanList->total() }} data</span>
+                                <div class="flex items-center gap-2">
+                                    @if ($pencairanList->onFirstPage())
+                                        <span class="rounded-lg border border-[#e3e9e2] px-3 py-1.5 opacity-50">‹ Sebelumnya</span>
+                                    @else
+                                        <a href="{{ $pencairanList->previousPageUrl() }}" class="rounded-lg border border-[#e3e9e2] px-3 py-1.5 hover:bg-[#f4f7f3]">‹ Sebelumnya</a>
+                                    @endif
+                                    @if ($pencairanList->hasMorePages())
+                                        <a href="{{ $pencairanList->nextPageUrl() }}" class="rounded-lg border border-[#e3e9e2] px-3 py-1.5 hover:bg-[#f4f7f3]">Berikutnya ›</a>
+                                    @else
+                                        <span class="rounded-lg border border-[#e3e9e2] px-3 py-1.5 opacity-50">Berikutnya ›</span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+                    </section>
+                    <script>
+                        (function () {
+                            const btn = document.getElementById('cek-kode-btn');
+                            const input = document.getElementById('cek-kode-input');
+                            const errEl = document.getElementById('cek-kode-error');
+                            const resEl = document.getElementById('cek-kode-result');
+                            const form = document.getElementById('serah-terima-form');
+                            if (!btn || !input) return;
+
+                            btn.addEventListener('click', async function () {
+                                const kode = input.value.trim();
+                                errEl.classList.add('hidden');
+                                resEl.classList.add('hidden');
+                                if (!kode) {
+                                    errEl.textContent = 'Masukkan kode verifikasi terlebih dahulu.';
+                                    errEl.classList.remove('hidden');
+                                    return;
+                                }
+
+                                try {
+                                    const response = await fetch('{{ url('/pencairan/cek-kode') }}', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Accept': 'application/json',
+                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                        },
+                                        body: JSON.stringify({ kode_verifikasi: kode })
+                                    });
+                                    const data = await response.json();
+                                    if (!response.ok) {
+                                        errEl.textContent = data.message || 'Kode verifikasi tidak valid.';
+                                        errEl.classList.remove('hidden');
+                                        return;
+                                    }
+
+                                    document.getElementById('ck-no').textContent = data.no_pengajuan || ('PC-' + data.id);
+                                    document.getElementById('ck-nasabah').textContent = data.nasabah || '-';
+                                    document.getElementById('ck-rek').textContent = data.no_rekening || '';
+                                    document.getElementById('ck-nominal').textContent = 'Rp ' + Number(data.nominal || 0).toLocaleString('id-ID');
+                                    document.getElementById('ck-status').textContent = data.status || '-';
+                                    document.getElementById('serah-terima-kode').value = kode.toUpperCase();
+                                    form.action = '{{ url('/pencairan') }}/' + data.id + '/selesai';
+                                    resEl.classList.remove('hidden');
+                                } catch (e) {
+                                    errEl.textContent = 'Gagal menghubungi server.';
+                                    errEl.classList.remove('hidden');
+                                }
+                            });
+                        })();
+                    </script>
                 @elseif ($tablePage && $path !== 'portal/bendahara/kas')
                     <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div><p class="text-sm font-semibold text-[#168262]">{{ $tablePage['role'] }}</p><h1 class="mt-1 text-3xl font-semibold tracking-tight">{{ $tablePage['title'] }}</h1><p class="mt-2 max-w-3xl text-sm leading-6 text-[#738078]">{{ $tablePage['description'] }}</p></div>
-                        @if ($path === 'portal/petugas/input-setoran')
+                        @if ($path === 'portal/petugas_piket/input-setoran')
                             <a href="#form-setoran" class="rounded-xl bg-[#087a59] px-4 py-3 text-sm font-semibold text-white">Input Setoran</a>
                         @elseif ($path === 'portal/admin/harga-acuan')
                             <button class="rounded-xl bg-[#087a59] px-4 py-3 text-sm font-semibold text-white">+ Tambah Sandi</button>
@@ -578,7 +832,13 @@
                                                 @if (in_array($path, ['portal/bendahara/pendaftaran', 'portal/bendahara/pencairan', 'portal/ketua/pengesahan'], true) && $index === 0)
                                                     <button class="rounded-lg bg-[#e8f3e9] px-3 py-1.5 text-xs font-semibold text-[#087a59]">{{ $path === 'portal/bendahara/pendaftaran' ? 'Verifikasi' : ($path === 'portal/ketua/pengesahan' ? 'Tinjau' : 'Setujui') }}</button>
                                                 @else
-                                                    <button class="text-xs font-semibold text-[#087a59]">Lihat detail</button>
+                                                    @php
+                                                        $detailPairs = [];
+                                                        foreach ($tablePage['headers'] as $hi => $hLabel) {
+                                                            $detailPairs[] = ['label' => $hLabel, 'value' => $row[$hi] ?? '-'];
+                                                        }
+                                                    @endphp
+                                                    <button type="button" class="lihat-detail-btn text-xs font-semibold text-[#087a59] hover:underline" data-title="{{ $tablePage['title'] }}" data-detail='@json($detailPairs)'>Lihat detail</button>
                                                 @endif
                                             </td>
                                         </tr>
@@ -592,61 +852,245 @@
                         </div>
                     </section>
                 @elseif ($path === 'portal/nasabah/pencairan')
+                    @php
+                        $saldoTersedia = (float) ($nasabahSummary['saldo_tersedia'] ?? 0);
+                        $saldoFix = (float) ($nasabahSummary['saldo_fix_total'] ?? 0);
+                        $saldoTertahan = (float) ($nasabahSummary['saldo_tertahan_pencairan'] ?? 0);
+                        $maxNominal = (int) floor($saldoTersedia);
+                    @endphp
                     <section><p class="text-sm font-semibold text-[#168262]">Nasabah</p><h1 class="mt-1 text-3xl font-semibold">Pencairan Saldo</h1><p class="mt-2 text-sm text-[#738078]">Ajukan pencairan dari Saldo Fix yang tersedia.</p></section>
+                    @if (session('success'))
+                        <div class="rounded-xl border border-[#cce5d0] bg-[#eaf4ed] px-4 py-3 text-sm font-medium text-[#087a59]">{{ session('success') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-[#f2c6c6] bg-[#fdf2f2] px-4 py-3 text-sm font-medium text-[#b42318]">{{ session('error') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-[#f2c6c6] bg-[#fdf2f2] px-4 py-3 text-sm font-medium text-[#b42318]">{{ $errors->first() }}</div>
+                    @endif
                     <div class="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
                         <section class="space-y-5">
-                            <div class="rounded-2xl bg-[#0b684e] p-6 text-white"><span class="text-sm text-white/75">Saldo Tersedia</span><strong class="mt-2 block text-3xl">Rp 100.000</strong><span class="mt-2 block text-xs text-white/75">Dari Saldo Fix Rp 125.000</span></div>
-                            <form class="space-y-4 rounded-2xl border border-[#e3e9e2] bg-white p-5">
-                                <div><h2 class="text-lg font-semibold">Ajukan Pencairan</h2><p class="mt-1 text-sm text-[#738078]">Nominal tidak boleh melebihi saldo tersedia.</p></div>
-                                <label class="block text-sm font-medium">Nominal pencairan<div class="mt-2 flex rounded-xl border border-[#dce4dc]"><span class="border-r border-[#dce4dc] px-3 py-3 text-[#738078]">Rp</span><input class="min-w-0 flex-1 rounded-r-xl px-3 py-3" placeholder="0"></div><span class="mt-1 block text-xs text-[#87938c]">Maksimal Rp100.000 (Saldo Tersedia)</span></label>
-                                <button type="button" class="text-sm font-semibold text-[#087a59]">Pakai semua saldo</button>
-                                <label class="block text-sm font-medium">Metode pencairan<select class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-3 py-3"><option>Pilih metode</option><option>Tunai di loket</option><option>Transfer</option></select></label>
-                                <label class="block text-sm font-medium">Catatan (opsional)<textarea class="mt-2 w-full rounded-xl border border-[#dce4dc] px-3 py-3" placeholder="Tambahkan catatan..."></textarea></label>
-                                <button type="button" class="w-full rounded-xl bg-[#087a59] px-4 py-3 font-semibold text-white">Ajukan Pencairan</button>
+                            <div class="rounded-2xl bg-[#0b684e] p-6 text-white">
+                                <span class="text-sm text-white/75">Saldo Tersedia</span>
+                                <strong class="mt-2 block text-3xl">Rp {{ number_format($saldoTersedia, 0, ',', '.') }}</strong>
+                                <span class="mt-2 block text-xs text-white/75">Dari Saldo Fix Rp {{ number_format($saldoFix, 0, ',', '.') }}@if ($saldoTertahan > 0) · Tertahan Rp {{ number_format($saldoTertahan, 0, ',', '.') }}@endif</span>
+                            </div>
+                            <form method="POST" action="{{ url('/pencairan/ajukan') }}" class="space-y-4 rounded-2xl border border-[#e3e9e2] bg-white p-5">
+                                @csrf
+                                <div><h2 class="text-lg font-semibold">Ajukan Pencairan</h2><p class="mt-1 text-sm text-[#738078]">Minimal Rp 1.000 dan tidak boleh melebihi saldo tersedia.</p></div>
+                                <label class="block text-sm font-medium">Nominal pencairan
+                                    <div class="mt-2 flex rounded-xl border border-[#dce4dc]"><span class="border-r border-[#dce4dc] px-3 py-3 text-[#738078]">Rp</span><input id="pencairan-nominal" type="number" name="nominal" min="1000" step="1" value="{{ old('nominal') }}" required class="min-w-0 flex-1 rounded-r-xl px-3 py-3" placeholder="0"></div>
+                                    <span class="mt-1 block text-xs text-[#87938c]">Maksimal Rp {{ number_format($maxNominal, 0, ',', '.') }} (Saldo Tersedia)</span>
+                                </label>
+                                <button type="button" onclick="document.getElementById('pencairan-nominal').value = '{{ $maxNominal }}'" class="text-sm font-semibold text-[#087a59]">Pakai semua saldo</button>
+                                <label class="block text-sm font-medium">Metode pencairan
+                                    <select name="metode_pencairan" class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-3 py-3">
+                                        <option value="Tunai" @selected(old('metode_pencairan', 'Tunai') === 'Tunai')>Tunai di loket</option>
+                                        <option value="Transfer" @selected(old('metode_pencairan') === 'Transfer')>Transfer</option>
+                                    </select>
+                                </label>
+                                <label class="block text-sm font-medium">Tujuan transfer / catatan (opsional)
+                                    <input type="text" name="tujuan_transfer" value="{{ old('tujuan_transfer') }}" maxlength="120" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-3 py-3" placeholder="Nomor rekening / e-wallet jika transfer...">
+                                </label>
+                                <button type="submit" class="w-full rounded-xl bg-[#087a59] px-4 py-3 font-semibold text-white hover:bg-[#066348]">Ajukan Pencairan</button>
                             </form>
                         </section>
                         <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-6">
-                            <h2 class="text-lg font-semibold">Riwayat Pencairan</h2><p class="mt-1 text-sm text-[#738078]">Pengajuan terakhir Anda.</p>
-                            <div class="mt-5 flex items-center justify-between rounded-xl bg-[#f5f8f4] p-4"><span><strong class="block text-sm">PC-0051</strong><span class="text-xs text-[#738078]">Rp 50.000</span></span><span class="rounded-full bg-[#e7f2e9] px-3 py-1 text-xs font-semibold text-[#28704f]">Dibayar</span></div>
-                            <div class="mt-5 rounded-xl border border-[#dce9dd] bg-[#f8fbf7] p-4"><span class="text-xs text-[#738078]">Kode verifikasi pencairan</span><strong class="mt-1 block text-2xl tracking-[0.2em]">824193</strong><p class="mt-2 text-xs leading-5 text-[#738078]">Setelah uang Anda terima, berikan kode ini kepada Bendahara agar transaksi menjadi Selesai.</p></div>
-                            <ol class="mt-6 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">@foreach (['Diajukan', 'Disetujui', 'Dibayar', 'Selesai'] as $step)<li class="rounded-xl bg-[#f5f8f4] p-3"><span class="block size-6 rounded-full bg-[#dcefe0] text-center leading-6 text-[#087a59]">✓</span><strong class="mt-2 block">{{ $step }}</strong><span class="mt-1 block text-[#87938c]">{{ $loop->last ? 'Menunggu kode' : 'Tercatat' }}</span></li>@endforeach</ol>
+                            <h2 class="text-lg font-semibold">Riwayat Pencairan</h2><p class="mt-1 text-sm text-[#738078]">Daftar pengajuan pencairan Anda.</p>
+                            <div class="mt-5 space-y-4">
+                                @forelse ($riwayatPencairan ?? [] as $item)
+                                    @php
+                                        $badgeClass = match($item->status) {
+                                            'Disetujui' => 'bg-[#e7f2e9] text-[#28704f]',
+                                            'Selesai' => 'bg-[#dcefe0] text-[#087a59]',
+                                            'Ditolak' => 'bg-[#fdf2f2] text-[#b42318]',
+                                            default => 'bg-[#fef6e7] text-[#9a6700]',
+                                        };
+                                    @endphp
+                                    <div class="rounded-xl border border-[#e3e9e2] bg-[#f8faf7] p-4">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span>
+                                                <strong class="block text-sm">{{ $item->no_pengajuan ?? ('PC-' . $item->id) }}</strong>
+                                                <span class="text-xs text-[#738078]">Rp {{ number_format((float) $item->nominal, 0, ',', '.') }} · {{ $item->metode_pencairan }} · {{ $item->created_at?->format('d M Y H:i') }}</span>
+                                            </span>
+                                            <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $badgeClass }}">{{ $item->status }}</span>
+                                        </div>
+                                        @if ($item->status === 'Disetujui' && $item->kode_verifikasi)
+                                            <div class="mt-3 rounded-xl border border-[#dce9dd] bg-white p-3">
+                                                <span class="text-xs text-[#738078]">Kode verifikasi serah terima</span>
+                                                <strong class="mt-1 block text-xl tracking-[0.2em] text-[#087a59]">{{ $item->kode_verifikasi }}</strong>
+                                                <p class="mt-1 text-xs leading-5 text-[#738078]">Tunjukkan kode ini kepada Bendahara saat menerima dana agar status menjadi Selesai.</p>
+                                            </div>
+                                        @endif
+                                        @if ($item->status === 'Ditolak' && $item->alasan_tolak)
+                                            <p class="mt-2 text-xs text-[#b42318]">Alasan ditolak: {{ $item->alasan_tolak }}</p>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <div class="rounded-xl bg-[#f5f8f4] p-6 text-center text-sm text-[#738078]">Belum ada pengajuan pencairan.</div>
+                                @endforelse
+                            </div>
                         </section>
                     </div>
-                @elseif ($path === 'portal/nasabah/profil')
-                    <section><p class="text-sm font-semibold text-[#168262]">Nasabah</p><h1 class="mt-1 text-3xl font-semibold">Profil Saya</h1><p class="mt-2 text-sm text-[#738078]">Periksa data akun dan informasi keanggotaan Anda.</p></section>
-                    <form class="grid gap-4 rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:grid-cols-2 sm:p-7">
-                        @foreach ([['Nama lengkap', 'Alya Rahma'], ['Email', 'alya.rahma@email.com'], ['Nomor kontak', '081234567890'], ['Kategori', 'Mahasiswa'], ['Nomor rekening', 'BSS-2025-0182'], ['Status akun', 'Aktif']] as $field)
-                            <label class="text-sm font-medium">{{ $field[0] }}<input class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-[#fafbf9] px-4 py-3 font-normal" value="{{ $field[1] }}"></label>
-                        @endforeach
-                        <div class="sm:col-span-2"><button type="button" class="rounded-xl bg-[#087a59] px-5 py-3 font-semibold text-white">Simpan Perubahan</button></div>
-                    </form>
-                @elseif ($path === 'portal/petugas/input-setoran')
+                @elseif ($path === 'portal/petugas_piket/input-setoran')
                     <section><p class="text-sm font-semibold text-[#168262]">Petugas Piket</p><h1 class="mt-1 text-3xl font-semibold">Input Setoran</h1><p class="mt-2 text-sm text-[#738078]">Catat nasabah, pemeriksaan awal, dan hasil penimbangan.</p></section>
-                    <div class="grid gap-5 xl:grid-cols-2">
+                    @if (session('success'))
+                        <div class="rounded-xl border border-[#cce5d0] bg-[#eaf4ed] px-4 py-3 text-sm font-medium text-[#087a59]">{{ session('success') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-[#f2c6c6] bg-[#fdf2f2] px-4 py-3 text-sm font-medium text-[#b42318]">{{ session('error') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-[#f2c6c6] bg-[#fdf2f2] px-4 py-3 text-sm font-medium text-[#b42318]">{{ $errors->first() }}</div>
+                    @endif
+                    <form method="POST" action="{{ url('/setoran/simpan') }}" class="grid gap-5 xl:grid-cols-2">
+                        @csrf
                         <section class="space-y-5 rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-6">
-                            <div><h2 class="text-lg font-semibold">01 · Nasabah</h2><p class="mt-1 text-sm text-[#738078]">Cari dan periksa identitas nasabah aktif.</p><input class="mt-4 w-full rounded-xl border border-[#dce4dc] px-4 py-3" value="Alya Rahma — BSS-2025-0182"><div class="mt-3 flex items-center justify-between rounded-xl bg-[#f2f7f1] p-4"><span><strong class="block">Alya Rahma</strong><span class="text-xs text-[#738078]">Mahasiswa · Akun aktif</span></span><span class="text-xs font-semibold text-[#087a59]">Aktif</span></div></div>
-                            <div><h2 class="text-lg font-semibold">02 · Pemeriksaan awal</h2><p class="mt-1 text-sm text-[#738078]">Pastikan kondisi sampah sesuai prosedur layanan.</p><div class="mt-3 space-y-2 text-sm text-[#40554b]"><label class="flex gap-2"><input type="checkbox" checked class="accent-[#087a59]"> Kondisi sampah sesuai</label><label class="flex gap-2"><input type="checkbox" checked class="accent-[#087a59]"> Sampah dapat diterima</label><label class="flex gap-2"><input type="checkbox" checked class="accent-[#087a59]"> Pemeriksaan selesai</label></div></div>
+                            <div>
+                                <h2 class="text-lg font-semibold">01 · Nasabah</h2>
+                                <p class="mt-1 text-sm text-[#738078]">Cari dan pilih nasabah aktif.</p>
+                                <input id="nasabah-filter" type="text" class="mt-4 w-full rounded-xl border border-[#dce4dc] px-4 py-2.5 text-sm" placeholder="Filter nama atau nomor rekening...">
+                                <select id="nasabah-select" name="nasabah_id" required class="mt-3 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 text-sm">
+                                    <option value="">-- Pilih Nasabah Aktif --</option>
+                                    @foreach ($nasabahList ?? [] as $n)
+                                        <option value="{{ $n->id }}" @selected((string) old('nasabah_id') === (string) $n->id)>
+                                            {{ $n->user?->nama_lengkap }} — {{ $n->no_rekening }} ({{ $n->kategori ?? 'Nasabah' }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-semibold">02 · Pemeriksaan awal</h2>
+                                <p class="mt-1 text-sm text-[#738078]">Pastikan kondisi sampah sesuai prosedur layanan.</p>
+                                <div class="mt-3 space-y-2 text-sm text-[#40554b]">
+                                    <label class="flex gap-2"><input type="checkbox" checked required class="accent-[#087a59]"> Kondisi sampah sesuai</label>
+                                    <label class="flex gap-2"><input type="checkbox" checked required class="accent-[#087a59]"> Sampah dapat diterima</label>
+                                    <label class="flex gap-2"><input type="checkbox" checked required class="accent-[#087a59]"> Pemeriksaan selesai</label>
+                                </div>
+                            </div>
                         </section>
                         <section id="form-setoran" class="space-y-4 rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-6">
-                            <div><h2 class="text-lg font-semibold">03 · Rincian penimbangan</h2><p class="mt-1 text-sm text-[#738078]">Masukkan sandi dan berat dalam kilogram.</p></div>
-                            <label class="block text-sm font-medium">Sandi<select class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3"><option>A01 — Kardus</option><option>A04 — Kertas HVS</option></select></label>
-                            <label class="block text-sm font-medium">Berat (kg)<input class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3" value="2,500"></label>
-                            <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-[#f5f8f4] p-4"><span class="text-xs text-[#738078]">Harga acuan</span><strong class="mt-1 block">Rp 1.000/kg</strong></div><div class="rounded-xl bg-[#eaf4ed] p-4"><span class="text-xs text-[#738078]">Estimasi</span><strong class="mt-1 block">Rp 2.500</strong></div></div>
-                            <button class="text-sm font-semibold text-[#087a59]">+ Tambah Sandi</button>
-                            <div class="rounded-xl border border-[#e3e9e2] p-4"><p class="flex justify-between text-sm"><span>Total berat</span><strong>2,50 kg</strong></p><p class="mt-2 flex justify-between text-sm"><span>Estimasi total</span><strong>Rp 2.500</strong></p><span class="mt-2 block text-xs text-[#87938c]">Estimasi, tidak mengikat</span></div>
-                            <div class="space-y-2 text-sm"><label class="flex gap-2"><input type="checkbox" class="accent-[#087a59]"> Tandai sebagai donasi ke Kas Sosial</label><label class="flex gap-2"><input type="checkbox" class="accent-[#087a59]"> Nasabah telah menyaksikan ringkasan berat dan estimasi</label></div>
-                            <p class="text-xs leading-5 text-[#87938c]">Petugas pencatat: Fikri Ramadhan. Transaksi otomatis terikat ke akun petugas yang sedang masuk.</p>
-                            <button class="w-full rounded-xl bg-[#087a59] px-4 py-3 font-semibold text-white">Simpan Setoran</button>
+                            <div><h2 class="text-lg font-semibold">03 · Rincian penimbangan</h2><p class="mt-1 text-sm text-[#738078]">Masukkan sandi dan berat dalam kilogram (maksimal 3 angka desimal).</p></div>
+                            <div id="setoran-items" class="space-y-4">
+                                <div class="setoran-row space-y-3 rounded-xl border border-[#edf0eb] bg-[#fafbf9] p-4" data-index="0">
+                                    <label class="block text-sm font-medium">Sandi
+                                        <select name="items[0][sandi_id]" required class="setoran-sandi mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3">
+                                            <option value="" data-harga="0">-- Pilih Sandi Sampah --</option>
+                                            @foreach ($sandiList ?? [] as $s)
+                                                <option value="{{ $s->id }}" data-harga="{{ $s->harga_acuan }}" @selected((string) old('items.0.sandi_id') === (string) $s->id)>
+                                                    {{ $s->kode }} — {{ $s->jenis }} (Rp {{ number_format((float) $s->harga_acuan, 0, ',', '.') }}/kg)
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <label class="block text-sm font-medium">Berat (kg)
+                                        <input type="number" name="items[0][berat_kg]" step="0.001" min="0.001" value="{{ old('items.0.berat_kg') }}" required placeholder="Contoh: 2.500" class="setoran-berat mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3">
+                                    </label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="rounded-xl bg-[#f5f8f4] p-3"><span class="text-xs text-[#738078]">Harga acuan</span><strong class="row-harga mt-1 block text-sm">Rp 0/kg</strong></div>
+                                        <div class="rounded-xl bg-[#eaf4ed] p-3"><span class="text-xs text-[#738078]">Estimasi</span><strong class="row-estimasi mt-1 block text-sm">Rp 0</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" id="add-setoran-row" class="text-sm font-semibold text-[#087a59]">+ Tambah Sandi</button>
+                            <div class="rounded-xl border border-[#e3e9e2] p-4">
+                                <p class="flex justify-between text-sm"><span>Total berat</span><strong id="total-berat">0,000 kg</strong></p>
+                                <p class="mt-2 flex justify-between text-sm"><span>Estimasi total</span><strong id="total-estimasi">Rp 0</strong></p>
+                                <span class="mt-2 block text-xs text-[#87938c]">Estimasi, tidak mengikat</span>
+                            </div>
+                            <p class="text-xs leading-5 text-[#87938c]">Petugas pencatat: {{ auth()->user()->nama_lengkap ?? 'Petugas Piket' }}. Transaksi otomatis terikat ke akun petugas yang sedang masuk.</p>
+                            <button type="submit" class="w-full rounded-xl bg-[#087a59] px-4 py-3 font-semibold text-white hover:bg-[#066348]">Simpan Setoran</button>
                         </section>
-                    </div>
-                @elseif ($path === 'portal/bendahara/periode')
-                    <section><p class="text-sm font-semibold text-[#168262]">Bendahara</p><h1 class="mt-1 text-3xl font-semibold">Periode Pengepulan</h1><p class="mt-2 text-sm text-[#738078]">Kelola cut-off, nota, perhitungan, dan pengajuan pengesahan.</p></section>
-                    <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5">
-                        <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">@foreach (['Buat Periode', 'Tutup & Kunci', 'Input Nota', 'Cek Alokasi', 'Ajukan ke Ketua', 'Final'] as $step)<div class="rounded-xl {{ $loop->first ? 'bg-[#eaf4ed] text-[#087a59]' : 'bg-[#f7f9f6] text-[#758279]' }} p-3 text-center text-xs font-semibold"><span class="mx-auto mb-2 flex size-7 items-center justify-center rounded-full bg-white">{{ $loop->iteration }}</span>{{ $step }}</div>@endforeach</div>
-                        <p class="mt-4 rounded-xl bg-[#f5f8f4] p-4 text-sm leading-6 text-[#637168]">Total berat dan jumlah setoran dihitung otomatis selama periode Terbuka, lalu dibekukan saat periode Ditutup.</p>
-                        <div class="mt-4 flex flex-wrap justify-between gap-3"><input class="rounded-xl border border-[#dce4dc] px-4 py-2.5" placeholder="Cari data..."><button class="rounded-xl bg-[#087a59] px-4 py-2.5 text-sm font-semibold text-white">+ Buat Periode</button></div>
-                    </section>
-                    <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5"><h2 class="mb-4 font-semibold">Daftar Periode</h2><div class="space-y-3">@foreach ([['Juni II 2025', '11–20 Jun 2025', '42,80 kg', '18', 'Terbuka'], ['Juni I 2025', '01–10 Jun 2025', '86,40 kg', '32', 'Diajukan'], ['Mei II 2025', '16–25 Mei 2025', '108,70 kg', '41', 'Final']] as $period)<div class="grid gap-2 rounded-xl bg-[#f8faf7] p-4 text-sm sm:grid-cols-5"><strong>{{ $period[0] }}</strong><span>{{ $period[1] }}</span><span>{{ $period[2] }}</span><span>{{ $period[3] }} setoran</span><span class="font-semibold text-[#087a59]">{{ $period[4] }}</span></div>@endforeach</div></section>
+                    </form>
+                    <script>
+                        (function () {
+                            const filterInput = document.getElementById('nasabah-filter');
+                            const nasabahSelect = document.getElementById('nasabah-select');
+                            if (filterInput && nasabahSelect) {
+                                const allOptions = Array.from(nasabahSelect.options);
+                                filterInput.addEventListener('input', function () {
+                                    const q = this.value.trim().toLowerCase();
+                                    allOptions.forEach(function (opt, idx) {
+                                        if (idx === 0) return;
+                                        opt.hidden = q !== '' && !opt.text.toLowerCase().includes(q);
+                                    });
+                                });
+                            }
+
+                            const itemsContainer = document.getElementById('setoran-items');
+                            const addBtn = document.getElementById('add-setoran-row');
+                            const totalBeratEl = document.getElementById('total-berat');
+                            const totalEstimasiEl = document.getElementById('total-estimasi');
+                            if (!itemsContainer) return;
+
+                            let rowIndex = 1;
+
+                            function recalc() {
+                                let totalBerat = 0;
+                                let totalEstimasi = 0;
+                                itemsContainer.querySelectorAll('.setoran-row').forEach(function (row) {
+                                    const sel = row.querySelector('.setoran-sandi');
+                                    const inp = row.querySelector('.setoran-berat');
+                                    const hargaEl = row.querySelector('.row-harga');
+                                    const estEl = row.querySelector('.row-estimasi');
+
+                                    const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+                                    const harga = opt ? parseFloat(opt.getAttribute('data-harga') || '0') : 0;
+                                    const berat = inp ? parseFloat(inp.value || '0') : 0;
+                                    const validBerat = isNaN(berat) || berat < 0 ? 0 : berat;
+                                    const est = Math.round(harga * validBerat);
+
+                                    if (hargaEl) hargaEl.textContent = 'Rp ' + Math.round(harga).toLocaleString('id-ID') + '/kg';
+                                    if (estEl) estEl.textContent = 'Rp ' + est.toLocaleString('id-ID');
+
+                                    totalBerat += validBerat;
+                                    totalEstimasi += est;
+                                });
+
+                                if (totalBeratEl) totalBeratEl.textContent = totalBerat.toFixed(3).replace('.', ',') + ' kg';
+                                if (totalEstimasiEl) totalEstimasiEl.textContent = 'Rp ' + totalEstimasi.toLocaleString('id-ID');
+                            }
+
+                            itemsContainer.addEventListener('change', recalc);
+                            itemsContainer.addEventListener('input', recalc);
+
+                            if (addBtn) {
+                                addBtn.addEventListener('click', function () {
+                                    const firstRow = itemsContainer.querySelector('.setoran-row');
+                                    if (!firstRow) return;
+                                    const clone = firstRow.cloneNode(true);
+                                    const idx = rowIndex++;
+                                    clone.setAttribute('data-index', String(idx));
+
+                                    const sel = clone.querySelector('.setoran-sandi');
+                                    const inp = clone.querySelector('.setoran-berat');
+                                    if (sel) {
+                                        sel.name = 'items[' + idx + '][sandi_id]';
+                                        sel.selectedIndex = 0;
+                                    }
+                                    if (inp) {
+                                        inp.name = 'items[' + idx + '][berat_kg]';
+                                        inp.value = '';
+                                    }
+
+                                    const removeBtn = document.createElement('button');
+                                    removeBtn.type = 'button';
+                                    removeBtn.className = 'text-xs font-semibold text-[#b42318]';
+                                    removeBtn.textContent = 'Hapus item';
+                                    removeBtn.addEventListener('click', function () {
+                                        clone.remove();
+                                        recalc();
+                                    });
+                                    clone.appendChild(removeBtn);
+
+                                    itemsContainer.appendChild(clone);
+                                    recalc();
+                                });
+                            }
+
+                            recalc();
+                        })();
+                    </script>
                 @elseif (in_array($path, ['portal/bendahara/impor', 'portal/admin/impor'], true))
                     <section><p class="text-sm font-semibold text-[#168262]">{{ $role['label'] }}</p><h1 class="mt-1 text-3xl font-semibold">{{ $path === 'portal/admin/impor' ? 'Impor Data Keanggotaan' : 'Impor Data Historis' }}</h1><p class="mt-2 max-w-3xl text-sm leading-6 text-[#738078]">{{ $path === 'portal/admin/impor' ? 'Unggah, petakan, validasi, dan tinjau data anggota baru atau hasil migrasi sebelum diimpor, tanpa membuat anggota satu per satu.' : 'Unggah Excel/CSV, validasi anomali, lalu tinjau sebelum impor.' }}</p></section>
                     <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-7">
@@ -658,9 +1102,6 @@
                             <label class="mt-5 inline-flex cursor-pointer rounded-xl bg-[#087a59] px-5 py-3 text-sm font-semibold text-white">Pilih File<input type="file" accept=".csv,.xls,.xlsx" class="sr-only"></label>
                         </div>
                     </section>
-                @elseif ($path === 'portal/bendahara/kas')
-                    <section class="grid gap-4 sm:grid-cols-3">@foreach ([['Saldo Kas BSS', 'Rp 1.820.000'], ['Total Pemasukan', 'Rp 1.860.000'], ['Total Pengeluaran', 'Rp 40.000']] as $metric)<article class="rounded-2xl border border-[#e3e9e2] bg-white p-5"><span class="text-sm text-[#738078]">{{ $metric[0] }}</span><strong class="mt-3 block text-2xl">{{ $metric[1] }}</strong></article>@endforeach</section>
-                    <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5"><div class="flex justify-between"><h2 class="font-semibold">Transaksi Kas</h2><button class="rounded-xl bg-[#087a59] px-4 py-2 text-sm font-semibold text-white">+ Tambah Transaksi Kas</button></div><div class="mt-4 space-y-3">@foreach ($tablePage['rows'] as $row)<div class="grid gap-2 rounded-xl bg-[#f8faf7] p-4 text-sm sm:grid-cols-6">@foreach ($row as $cell)<span>{{ $cell }}</span>@endforeach</div>@endforeach</div></section>
                 @else
                     <section class="rounded-2xl border border-[#e3e9e2] bg-white p-8">
                         <h1 class="text-2xl font-semibold">Halaman tidak ditemukan</h1>
@@ -668,6 +1109,80 @@
                         <a class="mt-5 inline-block rounded-xl bg-[#087a59] px-4 py-3 text-sm font-semibold text-white" href="/portal/{{ $roleKey }}/dashboard">Buka Dashboard</a>
                     </section>
                 @endif
+                    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+                        <div class="w-full max-w-md rounded-2xl border border-[#e3e9e2] bg-white p-6 shadow-xl">
+                            <div class="flex items-start justify-between gap-4 border-b border-[#edf0eb] pb-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-[#168262]">Detail Data</p>
+                                    <h3 id="detail-modal-title" class="mt-0.5 text-lg font-semibold text-[#1d2d25]">Detail</h3>
+                                </div>
+                                <button type="button" id="detail-modal-close" class="rounded-lg p-1 text-sm text-[#738078] hover:bg-[#f4f7f3]" aria-label="Tutup">✕</button>
+                            </div>
+                            <dl id="detail-modal-body" class="mt-4 space-y-3 text-sm"></dl>
+                            <div class="mt-6 flex justify-end">
+                                <button type="button" id="detail-modal-ok" class="rounded-xl bg-[#087a59] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066348]">Tutup</button>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        (function () {
+                            const modal = document.getElementById('detail-modal');
+                            const titleEl = document.getElementById('detail-modal-title');
+                            const bodyEl = document.getElementById('detail-modal-body');
+                            const closeBtn = document.getElementById('detail-modal-close');
+                            const okBtn = document.getElementById('detail-modal-ok');
+                            if (!modal || !titleEl || !bodyEl) return;
+
+                            function closeModal() {
+                                modal.classList.add('hidden');
+                                modal.classList.remove('flex');
+                            }
+
+                            document.addEventListener('click', function (e) {
+                                const btn = e.target.closest('.lihat-detail-btn');
+                                if (!btn) return;
+
+                                titleEl.textContent = btn.getAttribute('data-title') || 'Detail';
+                                bodyEl.innerHTML = '';
+
+                                let pairs = [];
+                                try {
+                                    pairs = JSON.parse(btn.getAttribute('data-detail') || '[]');
+                                } catch (err) {
+                                    pairs = [];
+                                }
+
+                                pairs.forEach(function (item) {
+                                    const rowDiv = document.createElement('div');
+                                    rowDiv.className = 'flex items-center justify-between gap-4 rounded-xl bg-[#f7f9f6] px-3.5 py-2.5';
+
+                                    const dt = document.createElement('dt');
+                                    dt.className = 'text-xs font-medium text-[#738078]';
+                                    dt.textContent = item.label || '-';
+
+                                    const dd = document.createElement('dd');
+                                    dd.className = 'text-right text-sm font-semibold text-[#1d2d25]';
+                                    dd.textContent = item.value !== undefined && item.value !== null ? String(item.value) : '-';
+
+                                    rowDiv.appendChild(dt);
+                                    rowDiv.appendChild(dd);
+                                    bodyEl.appendChild(rowDiv);
+                                });
+
+                                modal.classList.remove('hidden');
+                                modal.classList.add('flex');
+                            });
+
+                            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+                            if (okBtn) okBtn.addEventListener('click', closeModal);
+                            modal.addEventListener('click', function (e) {
+                                if (e.target === modal) closeModal();
+                            });
+                            document.addEventListener('keydown', function (e) {
+                                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+                            });
+                        })();
+                    </script>
             </main>
         </div>
     </div>

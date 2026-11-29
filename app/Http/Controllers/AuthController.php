@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AuditLog;
-use App\Models\User;
+use App\Exceptions\DomainException;
+use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -11,45 +11,43 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        private readonly AuthService $authService,
+    ) {}
+
     public function showLogin()
     {
         if (Auth::check()) {
             $user = Auth::user();
+
             return redirect("/portal/{$user->role}/dashboard");
         }
+
         return view('bss');
     }
 
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'string'],
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
 
         try {
-            $user = User::where('email', $credentials['email'])->first();
+            $user = $this->authService->loginForSession(
+                $credentials['email'],
+                $credentials['password']
+            );
 
-            if (! $user) {
-                return back()->withErrors(['email' => 'Email atau kata sandi tidak tepat.'])->withInput();
-            }
-
-            if ($user->status_akun !== 'Aktif') {
-                return back()->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi Admin.'])->withInput();
-            }
-
-            if (! Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']], $request->boolean('remember'))) {
-                return back()->withErrors(['email' => 'Email atau kata sandi tidak tepat.'])->withInput();
-            }
-
+            Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
-            $user->update(['last_activity_at' => now()]);
-
-            AuditLog::catat($user, 'Login', 'users', $user->id);
 
             return redirect()->intended("/portal/{$user->role}/dashboard");
+        } catch (DomainException $e) {
+            return back()->withErrors(['email' => $e->getMessage()])->withInput();
         } catch (Throwable $e) {
             Log::error('Gagal memproses login', ['email' => $credentials['email'], 'exception' => $e]);
+
             return back()->withInput()->with('error', 'Terjadi kesalahan saat memproses login.');
         }
     }
@@ -57,9 +55,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            if (Auth::check()) {
-                AuditLog::catat(Auth::user(), 'Logout', 'users', Auth::id());
-            }
+            $this->authService->logoutSession(Auth::user());
 
             Auth::logout();
             $request->session()->invalidate();
@@ -68,6 +64,7 @@ class AuthController extends Controller
             return redirect('/masuk');
         } catch (Throwable $e) {
             Log::error('Gagal memproses logout', ['exception' => $e]);
+
             return redirect('/masuk');
         }
     }

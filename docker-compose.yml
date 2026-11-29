@@ -1,0 +1,52 @@
+services:
+  app:
+    build: .
+    container_name: bss-uinsa-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./storage:/var/www/html/storage
+
+  queue:
+    build: .
+    container_name: bss-uinsa-queue
+    command: php artisan queue:work --tries=3 --sleep=3
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    build: .
+    container_name: bss-uinsa-scheduler
+    command: php artisan schedule:work
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.4
+    container_name: bss-uinsa-db
+    environment:
+      MARIADB_DATABASE: bss_uinsa
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+    ports:
+      - "3307:3306"
+    volumes:
+      - bss_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bss_db_data:

@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $defaultPassword = Hash::make('demobss');
+        $defaultPassword = Hash::make((string) env('BSS_SEED_PASSWORD', 'demobss'));
 
         // 1. Admin
         $admin = User::firstOrCreate(
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             [
                 'nama_lengkap' => 'Fikri Ramadhan',
                 'password_hash' => $defaultPassword,
-                'role' => 'petugas',
+                'role' => 'petugas_piket',
                 'status_akun' => 'Aktif',
             ]
         );
