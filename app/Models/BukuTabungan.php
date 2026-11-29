@@ -15,6 +15,7 @@ class BukuTabungan extends Model
         'saldo_fix_total',
         'saldo_tertahan_pencairan',
         'saldo_tersedia',
+        'status',
         'updated_at',
     ];
 

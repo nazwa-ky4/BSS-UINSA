@@ -5,187 +5,229 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\BukuTabungan;
 use App\Models\KasBss;
-use App\Models\Periode;
+use App\Models\PeriodePengepulan;
 use App\Models\PeriodeTarifSandi;
-use App\Models\RiwayatDanaTabungan;
-use App\Models\Setoran;
+use App\Models\SetoranSampah;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class PeriodeController extends Controller
 {
     /** Daftar periode */
     public function index()
     {
-        $periodes = Periode::with('pengesah')->latest()->paginate(15);
-        $periodeBerjalan = Periode::where('status', 'Berjalan')->first();
-        return view('portal.periode', compact('periodes', 'periodeBerjalan'));
+        try {
+            $periodes = PeriodePengepulan::with('difinalisasiOleh')->orderByDesc('created_at')->paginate(15);
+            $periodeBerjalan = PeriodePengepulan::where('status', 'Berjalan')->first();
+            return view('portal.periode', compact('periodes', 'periodeBerjalan'));
+        } catch (Throwable $e) {
+            Log::error('Gagal memuat daftar periode', ['exception' => $e]);
+            return back()->with('error', 'Gagal memuat data periode pengepulan.');
+        }
     }
 
-    /** Detail periode + tarif sandis */
+    /** Detail periode + tarif sandi */
     public function show(int $id)
     {
-        $periode = Periode::with(['tarifSandis.sandi', 'setorans.nasabah', 'setorans.sandi'])->findOrFail($id);
-        return view('portal.periode-detail', compact('periode'));
+        try {
+            $periode = PeriodePengepulan::with(['tarifSandis.sandi', 'setorans.nasabah.user', 'setorans.sandi'])->findOrFail($id);
+            return view('portal.periode-detail', compact('periode'));
+        } catch (ModelNotFoundException $e) {
+            return back()->with('error', 'Periode pengepulan tidak ditemukan.');
+        } catch (Throwable $e) {
+            Log::error('Gagal memuat detail periode', ['id' => $id, 'exception' => $e]);
+            return back()->with('error', 'Gagal memuat detail periode pengepulan.');
+        }
     }
 
     /** Input nota penjualan (Bendahara) */
     public function inputNota(Request $request, int $id)
     {
         $data = $request->validate([
-            'total_nota'    => ['required', 'numeric', 'min:0'],
-            'bukti_nota'    => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'total_selisih' => ['nullable', 'numeric'],
+            'total_nilai_kotor' => ['required', 'numeric', 'min:0'],
         ]);
 
-        $periode = Periode::findOrFail($id);
+        try {
+            $periode = PeriodePengepulan::findOrFail($id);
 
-        if ($periode->isFinal()) {
-            return back()->with('error', 'Periode sudah Final, tidak dapat diubah.');
+            if ($periode->status === 'Final') {
+                return back()->with('error', 'Periode sudah Final, tidak dapat diubah.');
+            }
+
+            $before = $periode->toArray();
+            $periode->update([
+                'total_nilai_kotor' => $data['total_nilai_kotor'],
+                'status'            => 'Diajukan',
+            ]);
+
+            AuditLog::catat(auth()->user(), 'Input nota periode', 'periode_pengepulan', $periode->id, $before, $periode->fresh()->toArray());
+
+            return back()->with('success', 'Data nota penjualan periode berhasil disimpan dan diajukan.');
+        } catch (ModelNotFoundException $e) {
+            return back()->with('error', 'Periode pengepulan tidak ditemukan.');
+        } catch (Throwable $e) {
+            Log::error('Gagal menyimpan nota periode', ['id' => $id, 'exception' => $e]);
+            return back()->withInput()->with('error', 'Terjadi kesalahan saat menyimpan nota periode.');
         }
-
-        $buktiBayarPath = null;
-        if ($request->hasFile('bukti_nota')) {
-            $buktiBayarPath = $request->file('bukti_nota')->store('bukti-nota', 'public');
-        }
-
-        $periode->update([
-            'total_nota'     => $data['total_nota'],
-            'total_selisih'  => $data['total_selisih'] ?? null,
-            'bukti_nota'     => $buktiBayarPath ?? $periode->bukti_nota,
-            'status'         => 'Diajukan',
-        ]);
-
-        return back()->with('success', 'Data nota berhasil disimpan.');
     }
 
-    /** Update tarif margin per sandi (Ketua BSS) */
+    /** Update tarif margin per sandi (Ketua / Bendahara) */
     public function updateTarif(Request $request, int $id)
     {
         $request->validate([
-            'tarifs'              => ['required', 'array'],
-            'tarifs.*.tarif_id'   => ['required', 'exists:periode_tarif_sandis,id'],
-            'tarifs.*.nilai'      => ['required', 'numeric', 'min:0'],
+            'tarifs'            => ['required', 'array'],
+            'tarifs.*.tarif_id' => ['required', 'exists:periode_tarif_sandi,id'],
+            'tarifs.*.nilai'    => ['required', 'numeric', 'min:0'],
         ]);
 
-        $periode = Periode::findOrFail($id);
+        try {
+            $periode = PeriodePengepulan::findOrFail($id);
 
-        if ($periode->isFinal()) {
-            return back()->with('error', 'Periode sudah Final, tarif tidak dapat diubah.');
-        }
-
-        foreach ($request->tarifs as $item) {
-            $tarif = PeriodeTarifSandi::findOrFail($item['tarif_id']);
-
-            if ($tarif->periode_id !== $periode->id) {
-                abort(403);
+            if ($periode->status === 'Final') {
+                return back()->with('error', 'Periode sudah Final, tarif tidak dapat diubah.');
             }
 
-            // Validasi tarif tidak melebihi harga acuan
-            if ((float) $item['nilai'] > (float) $tarif->harga_acuan_periode) {
-                return back()->withErrors([
-                    "tarifs.{$tarif->sandi->kode}" => "Tarif margin tidak boleh melebihi harga acuan ({$tarif->harga_acuan_periode})."
+            foreach ($request->tarifs as $item) {
+                $tarif = PeriodeTarifSandi::with('sandi')->findOrFail($item['tarif_id']);
+
+                if ($tarif->periode_id !== $periode->id) {
+                    abort(403, 'Tarif tidak termasuk dalam periode ini.');
+                }
+
+                $margin = (float) $item['nilai'];
+                $hargaAcuan = (float) $tarif->harga_acuan_periode;
+
+                if ($margin > $hargaAcuan) {
+                    $kode = $tarif->sandi?->kode ?? $tarif->id;
+                    return back()->withErrors([
+                        "tarifs.{$kode}" => "Tarif margin tidak boleh melebihi harga acuan ({$hargaAcuan}).",
+                    ]);
+                }
+
+                $tarif->update([
+                    'tarif_margin_per_kg' => $margin,
+                    'harga_fix_per_kg'    => max(0, $hargaAcuan - $margin),
                 ]);
             }
 
-            $tarif->update(['tarif_margin_per_kg' => $item['nilai']]);
-            $tarif->hitungHargaFix();
-        }
+            AuditLog::catat(auth()->user(), 'Update tarif margin periode', 'periode_pengepulan', $periode->id);
 
-        return back()->with('success', 'Tarif margin berhasil disimpan.');
+            return back()->with('success', 'Tarif margin berhasil disimpan.');
+        } catch (ModelNotFoundException $e) {
+            return back()->with('error', 'Periode atau tarif sandi tidak ditemukan.');
+        } catch (Throwable $e) {
+            Log::error('Gagal memperbarui tarif periode', ['id' => $id, 'exception' => $e]);
+            return back()->withInput()->with('error', 'Terjadi kesalahan saat menyimpan tarif margin.');
+        }
     }
 
     /** Finalisasi periode (Ketua BSS) */
     public function finalisasi(int $id)
     {
-        $periode = Periode::with(['tarifSandis.sandi', 'setorans.nasabah'])->findOrFail($id);
+        try {
+            $periode = PeriodePengepulan::with(['tarifSandis.sandi', 'setorans.nasabah'])->findOrFail($id);
 
-        if ($periode->isFinal()) {
-            return back()->with('error', 'Periode sudah Final.');
-        }
+            if ($periode->status === 'Final') {
+                return back()->with('error', 'Periode sudah Final.');
+            }
 
-        if (! $periode->semuaTarifValid()) {
-            return back()->with('error', 'Semua tarif margin harus diisi, tidak boleh negatif, dan tidak boleh melebihi harga acuan.');
-        }
+            $tarifTidakValid = $periode->tarifSandis->contains(function (PeriodeTarifSandi $tarif) {
+                return $tarif->tarif_margin_per_kg === null
+                    || (float) $tarif->tarif_margin_per_kg < 0
+                    || (float) $tarif->tarif_margin_per_kg > (float) $tarif->harga_acuan_periode;
+            });
 
-        DB::transaction(function () use ($periode) {
-            // Kelompokkan tarif per sandi
-            $tarifMap = $periode->tarifSandis->keyBy('sandi_id');
+            if ($periode->tarifSandis->isEmpty() || $tarifTidakValid) {
+                return back()->with('error', 'Semua tarif margin harus diisi, tidak boleh negatif, dan tidak boleh melebihi harga acuan.');
+            }
 
-            // Hitung nilai_fix setiap setoran dan update Saldo Fix nasabah
-            $totalMargine = 0;
-            $totalSaldoNasabah = 0;
+            DB::transaction(function () use ($periode) {
+                $before = ['status' => $periode->status];
+                $tarifMap = $periode->tarifSandis->keyBy('sandi_id');
 
-            foreach ($periode->setorans->where('status', 'Terkunci') as $setoran) {
-                $tarif = $tarifMap->get($setoran->sandi_id);
-                if (! $tarif) {
-                    continue;
+                $totalMargin = 0;
+                $totalHakNasabah = 0;
+
+                $setorans = $periode->setorans->whereIn('status', ['Tercatat', 'Terkunci']);
+
+                foreach ($setorans as $setoran) {
+                    $tarif = $tarifMap->get($setoran->sandi_id);
+                    if (! $tarif) {
+                        continue;
+                    }
+
+                    $hargaFix = (float) ($tarif->harga_fix_per_kg ?? max(0, (float) $tarif->harga_acuan_periode - (float) $tarif->tarif_margin_per_kg));
+                    $nilaiFix = round((float) $setoran->berat_kg * $hargaFix, 2);
+                    $margin = round((float) $setoran->berat_kg * (float) $tarif->tarif_margin_per_kg, 2);
+
+                    $setoran->update([
+                        'harga_fix_snapshot' => $hargaFix,
+                        'nilai_fix'          => $nilaiFix,
+                        'status'             => 'Sudah Dikepulkan',
+                    ]);
+
+                    $buku = BukuTabungan::firstOrCreate(
+                        ['nasabah_id' => $setoran->nasabah_id],
+                        [
+                            'saldo_fix_total'          => 0,
+                            'saldo_tertahan_pencairan' => 0,
+                            'saldo_tersedia'           => 0,
+                            'status'                   => 'Aktif',
+                        ]
+                    );
+                    $buku->increment('saldo_fix_total', $nilaiFix);
+                    $buku->hitungUlangSaldo();
+
+                    $totalMargin += $margin;
+                    $totalHakNasabah += $nilaiFix;
                 }
 
-                $hargaFix = (float) $tarif->harga_fix;
-                $nilaifix = round($setoran->berat * $hargaFix, 2);
-                $margin = round($setoran->berat * (float) $tarif->tarif_margin_per_kg, 2);
+                if ($totalMargin > 0) {
+                    $saldoKasSebelum = KasBss::hitungSaldo();
+                    KasBss::create([
+                        'kode_referensi'    => "MRG-{$periode->kode_periode}",
+                        'tanggal_transaksi' => now()->toDateString(),
+                        'jenis_arus'        => 'Pemasukan',
+                        'kategori_kas'      => 'Margin Periode',
+                        'nominal'           => $totalMargin,
+                        'saldo_berjalan'    => $saldoKasSebelum + $totalMargin,
+                        'keterangan'        => "Margin periode {$periode->kode_periode}",
+                        'referensi_tipe'    => 'periode_pengepulan',
+                        'referensi_id'      => $periode->id,
+                        'is_locked'         => true,
+                        'status'            => 'Terkunci',
+                        'dicatat_oleh'      => auth()->id(),
+                        'created_at'        => now(),
+                    ]);
+                }
 
-                $setoran->update([
-                    'nilai_fix' => $nilaifix,
-                    'status'    => 'Sudah Dikepulkan',
+                $periode->update([
+                    'total_hak_nasabah' => $totalHakNasabah,
+                    'total_margin_bss'  => $totalMargin,
+                    'status'            => 'Final',
+                    'tanggal_final'     => now(),
+                    'difinalisasi_oleh' => auth()->id(),
                 ]);
 
-                // Update Saldo Fix nasabah
-                $buku = BukuTabungan::firstOrCreate(
-                    ['nasabah_id' => $setoran->nasabah_id],
-                    ['saldo_fix' => 0, 'saldo_tertahan' => 0]
+                AuditLog::catat(
+                    auth()->user(),
+                    'Finalisasi periode',
+                    'periode_pengepulan',
+                    $periode->id,
+                    $before,
+                    ['status' => 'Final', 'total_hak_nasabah' => $totalHakNasabah, 'total_margin_bss' => $totalMargin]
                 );
-                $buku->increment('saldo_fix', $nilaifix);
+            });
 
-                $totalMargine += $margin;
-                $totalSaldoNasabah += $nilaifix;
-
-                // Riwayat dana tabungan per nasabah
-                \App\Models\RiwayatDanaTabungan::create([
-                    'jenis'      => 'Kredit',
-                    'nominal'    => $nilaifix,
-                    'keterangan' => "Finalisasi periode {$periode->nama}",
-                    'referensi'  => (string) $periode->id,
-                    'nasabah_id' => $setoran->nasabah_id,
-                ]);
-            }
-
-            // Catat total margin ke Kas BSS
-            if ($totalMargine > 0) {
-                KasBss::create([
-                    'referensi'   => "MRG-{$periode->id}",
-                    'tanggal'     => now()->toDateString(),
-                    'jenis'       => 'Pemasukan',
-                    'kategori_kas'=> 'Margin Periode',
-                    'keterangan'  => "Margin periode {$periode->nama}",
-                    'nominal'     => $totalMargine,
-                    'status'      => 'Terkunci',
-                    'otomatis'    => true,
-                    'dibuat_oleh' => auth()->id(),
-                ]);
-            }
-
-            // Update total Dana Tabungan Nasabah
-            $dtn = \App\Models\DanaTabunganNasabah::firstOrCreate(['id' => 1], ['total_dana' => 0]);
-            $dtn->increment('total_dana', $totalSaldoNasabah);
-
-            $periode->update([
-                'status'       => 'Final',
-                'tanggal_final'=> now(),
-                'pengesah_id'  => auth()->id(),
-            ]);
-
-            AuditLog::catat(
-                auth()->user(),
-                'Finalisasi periode',
-                'Periode',
-                $periode->id,
-                ['status' => $periode->getOriginal('status')],
-                ['status' => 'Final']
-            );
-        });
-
-        return redirect("/portal/ketua/pengesahan")->with('success', "Periode {$periode->nama} berhasil difinalisasi.");
+            return redirect('/portal/ketua/pengesahan')->with('success', "Periode {$periode->kode_periode} berhasil difinalisasi.");
+        } catch (ModelNotFoundException $e) {
+            return back()->with('error', 'Periode pengepulan tidak ditemukan.');
+        } catch (Throwable $e) {
+            Log::error('Gagal finalisasi periode', ['id' => $id, 'exception' => $e]);
+            return back()->with('error', 'Terjadi kesalahan saat memfinalisasi periode.');
+        }
     }
 }

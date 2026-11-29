@@ -19,7 +19,15 @@ class User extends Authenticatable
         'password_hash',
         'role',
         'status_akun',
+        'last_activity_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'last_activity_at' => 'datetime',
+        ];
+    }
 
     protected $hidden = [
         'password_hash',

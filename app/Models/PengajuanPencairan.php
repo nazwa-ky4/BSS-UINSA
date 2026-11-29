@@ -11,8 +11,11 @@ class PengajuanPencairan extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'no_pengajuan',
         'nasabah_id',
         'nominal',
+        'metode_pencairan',
+        'tujuan_transfer',
         'status',
         'kode_verifikasi',
         'alasan_penolakan',
@@ -37,6 +40,12 @@ class PengajuanPencairan extends Model
     public function diprosesOleh()
     {
         return $this->belongsTo(User::class, 'diproses_oleh');
+    }
+
+    public static function generateNoPengajuan(): string
+    {
+        $lastId = (int) static::max('id');
+        return sprintf('PC-%04d', $lastId + 1);
     }
 
     public static function generateKodeVerifikasi(): string

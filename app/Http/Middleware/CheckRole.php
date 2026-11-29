@@ -15,7 +15,10 @@ class CheckRole
     {
         $user = $request->user();
 
-        if (! $user || ! in_array($user->peran, $roles)) {
+        if (! $user || $user->status_akun !== 'Aktif' || ! in_array($user->role, $roles, true)) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Akses tidak diizinkan.'], 403);
+            }
             abort(403, 'Akses tidak diizinkan.');
         }
 

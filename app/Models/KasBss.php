@@ -11,6 +11,7 @@ class KasBss extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'kode_referensi',
         'tanggal_transaksi',
         'jenis_arus',
         'kategori_kas',
@@ -20,6 +21,7 @@ class KasBss extends Model
         'referensi_tipe',
         'referensi_id',
         'is_locked',
+        'status',
         'dicatat_oleh',
         'created_at',
     ];
@@ -35,6 +37,12 @@ class KasBss extends Model
     public function dicatatOleh()
     {
         return $this->belongsTo(User::class, 'dicatat_oleh');
+    }
+
+    public static function generateReferensi(): string
+    {
+        $lastId = (int) static::max('id');
+        return sprintf('KAS-%04d', $lastId + 1);
     }
 
     public static function hitungSaldo(): float
