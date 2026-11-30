@@ -10,12 +10,12 @@ class BukuTabungan extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
+        protected $fillable = [
         'nasabah_id',
         'saldo_fix_total',
         'saldo_tertahan_pencairan',
         'saldo_tersedia',
-        'status',
+        'created_at', 
         'updated_at',
     ];
 
@@ -25,6 +25,7 @@ class BukuTabungan extends Model
             'saldo_fix_total' => 'decimal:2',
             'saldo_tertahan_pencairan' => 'decimal:2',
             'saldo_tersedia' => 'decimal:2',
+            'created_at' => 'datetime', 
             'updated_at' => 'datetime',
         ];
     }
