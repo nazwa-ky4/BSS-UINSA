@@ -130,16 +130,19 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 6. Master Sandi Sampah
+        // 6. Master Sandi Sampah (Berdasarkan Data Asli Narasumber - Laporan 2024-2026)
         $sandis = [
-            ['kode' => 'A01', 'jenis' => 'Kardus', 'kategori' => 'Kertas', 'harga_acuan' => 1000.00],
-            ['kode' => 'A04', 'jenis' => 'Kertas HVS', 'kategori' => 'Kertas', 'harga_acuan' => 1500.00],
-            ['kode' => 'B03', 'jenis' => 'Botol PET', 'kategori' => 'Plastik', 'harga_acuan' => 2500.00],
-            ['kode' => 'C02', 'jenis' => 'Kaleng Aluminium', 'kategori' => 'Logam', 'harga_acuan' => 8000.00],
+            ['kode' => 'A1', 'jenis' => 'Kardus / Kertas Bagus (A1)', 'kategori' => 'Kertas', 'harga_acuan' => 1000.00],
+            ['kode' => 'A2', 'jenis' => 'Kertas Campur / Koran (A2)', 'kategori' => 'Kertas', 'harga_acuan' => 900.00],
+            ['kode' => 'A8', 'jenis' => 'Kertas Buram / Lainnya (A8)', 'kategori' => 'Kertas', 'harga_acuan' => 200.00],
+            ['kode' => 'B2', 'jenis' => 'Plastik Bening / Botol PET (B2)', 'kategori' => 'Plastik', 'harga_acuan' => 2000.00],
+            ['kode' => 'B4', 'jenis' => 'Plastik Campur / Keras (B4)', 'kategori' => 'Plastik', 'harga_acuan' => 700.00],
+            ['kode' => 'H1', 'jenis' => 'Lainnya / Khusus (H1)', 'kategori' => 'Lainnya', 'harga_acuan' => 1400.00],
+            ['kode' => 'H3', 'jenis' => 'Lainnya / Residu Bernilai (H3)', 'kategori' => 'Lainnya', 'harga_acuan' => 50.00],
         ];
 
         foreach ($sandis as $s) {
-            SandiSampah::firstOrCreate(
+            SandiSampah::updateOrCreate(
                 ['kode' => $s['kode']],
                 [
                     'jenis' => $s['jenis'],
@@ -165,7 +168,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Periode Tarif Sandi
-        $sandiKardus = SandiSampah::where('kode', 'A01')->first();
+        $sandiKardus = SandiSampah::where('kode', 'A1')->first();
         if ($sandiKardus) {
             PeriodeTarifSandi::firstOrCreate(
                 ['periode_id' => $periodeBerjalan->id, 'sandi_id' => $sandiKardus->id],

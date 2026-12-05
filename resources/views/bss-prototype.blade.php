@@ -343,30 +343,47 @@
                         <span class="mt-1 block text-sm text-white/70">Dibayarkan sesuai metode yang dipilih.</span>
                     </div>
                 </section>
-                <form class="space-y-5 rounded-3xl border border-[#e3e9e2] bg-white p-6 shadow-sm sm:p-8">
-                    @foreach ([['1', 'Data diri', 'Informasi dasar calon nasabah.'], ['2', 'Kata sandi', 'Siapkan akses akun dengan minimal 8 karakter.'], ['3', 'Metode & bukti bayar', 'Pilih Tunai di loket atau Transfer dengan bukti pembayaran.']] as $step)
+                <form method="POST" action="{{ url('/daftar') }}" enctype="multipart/form-data" class="space-y-5 rounded-3xl border border-[#e3e9e2] bg-white p-6 shadow-sm sm:p-8">
+                    @csrf
+                    @if (session('success'))
+                        <div class="rounded-xl border border-[#b7dec2] bg-[#edf7ef] px-4 py-3 text-sm font-medium text-[#1b5e3b]">{{ session('success') }}</div>
+                    @endif
+                    @if (session('error'))
+                        <div class="rounded-xl border border-[#f2c6c2] bg-[#fdf1f0] px-4 py-3 text-sm font-medium text-[#9a3b33]">{{ session('error') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-[#f2c6c2] bg-[#fdf1f0] px-4 py-3 text-sm text-[#9a3b33]">
+                            @foreach ($errors->all() as $err)<p>{{ $err }}</p>@endforeach
+                        </div>
+                    @endif
+                    @foreach ([['1', 'Data diri', 'Informasi dasar calon nasabah.'], ['2', 'Kata sandi', 'Siapkan akses akun dengan minimal 8 karakter.'], ['3', 'Metode & bukti bayar', 'Pilih Tunai di loket atau Transfer dengan bukti pembayaran Rp10.000.']] as $step)
                         <div class="flex gap-3 border-b border-[#edf0eb] pb-4">
                             <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e7f2e9] text-sm font-bold text-[#087a59]">{{ $step[0] }}</span>
                             <div><h2 class="font-semibold">{{ $step[1] }}</h2><p class="mt-1 text-sm text-[#738078]">{{ $step[2] }}</p></div>
                         </div>
                         @if ($step[0] === '1')
                             <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="text-sm font-medium">Nama lengkap<input class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal outline-none focus:border-[#087a59]" placeholder="Masukkan nama lengkap"></label>
-                                <label class="text-sm font-medium">Kategori<select class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option>Pilih kategori</option><option>Mahasiswa</option><option>Dosen</option><option>Tenaga Kependidikan</option><option>Umum</option></select></label>
-                                <label class="text-sm font-medium">Email<input type="email" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="nama@email.com"></label>
-                                <label class="text-sm font-medium">Nomor kontak<input class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="08xxxxxxxxxx"></label>
+                                <label class="text-sm font-medium">Nama lengkap<input name="nama_lengkap" value="{{ old('nama_lengkap') }}" required maxlength="120" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal outline-none focus:border-[#087a59]" placeholder="Masukkan nama lengkap"></label>
+                                <label class="text-sm font-medium">Kategori<select name="kategori" required class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option value="">Pilih kategori</option>@foreach (['Mahasiswa', 'Dosen', 'Tenaga Kependidikan', 'Tendik'] as $kat)<option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ $kat }}</option>@endforeach</select></label>
+                                <label class="text-sm font-medium">Email<input name="email" type="email" value="{{ old('email') }}" required maxlength="120" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="nama@email.com"></label>
+                                <label class="text-sm font-medium">Nomor kontak<input name="no_hp" value="{{ old('no_hp') }}" required maxlength="25" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="08xxxxxxxxxx"></label>
+                                <label class="text-sm font-medium">NIM / NIP / No. Identitas<input name="nim_nip_identitas" value="{{ old('nim_nip_identitas') }}" maxlength="40" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Opsional"></label>
+                                <label class="text-sm font-medium">Alamat<input name="alamat" value="{{ old('alamat') }}" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Alamat domisili"></label>
                             </div>
                         @elseif ($step[0] === '2')
                             <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="text-sm font-medium">Kata sandi<input type="password" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Minimal 8 karakter"></label>
-                                <label class="text-sm font-medium">Konfirmasi kata sandi<input type="password" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Ulangi kata sandi"></label>
+                                <label class="text-sm font-medium">Kata sandi<input name="password" type="password" required minlength="8" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Minimal 8 karakter"></label>
+                                <label class="text-sm font-medium">Konfirmasi kata sandi<input name="password_confirmation" type="password" required minlength="8" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Ulangi kata sandi"></label>
                             </div>
                         @else
-                            <label class="block text-sm font-medium">Metode pembayaran<select class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option>Pilih metode</option><option>Tunai di loket</option><option>Transfer</option></select></label>
-                            <label class="flex items-start gap-3 text-sm leading-6 text-[#58675f]"><input type="checkbox" class="mt-1 accent-[#087a59]">Saya menyatakan data yang diisi benar dan siap mengikuti proses verifikasi.</label>
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <label class="block text-sm font-medium">Metode pembayaran<select name="metode_pembayaran" required class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option value="">Pilih metode</option><option value="Tunai di loket" @selected(old('metode_pembayaran') === 'Tunai di loket')>Tunai di loket</option><option value="Transfer" @selected(old('metode_pembayaran') === 'Transfer')>Transfer</option></select></label>
+                                <label class="block text-sm font-medium">Bukti pembayaran (JPG/PNG/PDF, maks 5MB)<input name="bukti_pembayaran" type="file" required accept=".jpg,.jpeg,.png,.pdf" class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-3 py-2.5 text-xs font-normal"></label>
+                            </div>
+                            <label class="flex items-start gap-3 text-sm leading-6 text-[#58675f]"><input type="checkbox" required class="mt-1 accent-[#087a59]">Saya menyatakan data yang diisi benar dan siap mengikuti proses verifikasi. (Jika sebelumnya ditolak, gunakan email yang sama untuk registrasi ulang).</label>
                         @endif
                     @endforeach
-                    <button type="button" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white hover:bg-[#066849]">Kirim Pendaftaran</button>
+                    <button type="submit" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white hover:bg-[#066849]">Kirim Pendaftaran</button>
                 </form>
             </div>
         @elseif ($path === 'cara-daftar')
@@ -402,17 +419,32 @@
                 </div>
             </section>
         @elseif ($path === 'harga-acuan')
+            @php
+                $livePublicPrices = \App\Models\SandiSampah::where('is_active', true)->orderBy('kode')->get();
+            @endphp
             <section class="mb-8">
                 <p class="text-sm font-bold uppercase tracking-widest text-[#168262]">Harga Acuan</p>
                 <h1 class="mt-3 text-4xl font-semibold">Referensi estimasi nilai sampah.</h1>
                 <p class="mt-3 max-w-3xl leading-7 text-[#6b7971]">Harga acuan membantu memberikan estimasi awal. Nilai akhir ditetapkan setelah periode pengepulan disahkan.</p>
             </section>
             <div class="overflow-hidden rounded-3xl border border-[#e3e9e2] bg-white">
-                <p class="border-b border-amber-100 bg-amber-50 px-5 py-4 text-sm text-amber-900">Harga berikut adalah contoh data prototipe dan digunakan untuk estimasi, bukan nilai pasti pencairan.</p>
+                <p class="border-b border-amber-100 bg-amber-50 px-5 py-4 text-sm text-amber-900">Estimasi, tidak mengikat. Nilai akhir ditetapkan setelah periode pengepulan disahkan oleh Ketua BSS.</p>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[650px] text-left text-sm">
-                        <thead class="bg-[#f7f9f6] text-xs uppercase tracking-wide text-[#718078]"><tr>@foreach (['Sandi', 'Jenis Sampah', 'Kategori', 'Harga Acuan/kg', 'Berlaku'] as $header)<th class="px-5 py-4 font-semibold">{{ $header }}</th>@endforeach</tr></thead>
-                        <tbody class="divide-y divide-[#edf0eb]">@foreach ($publicPrices as $row)<tr class="text-[#40554b]">@foreach ($row as $cell)<td class="px-5 py-4">{{ $cell }}</td>@endforeach</tr>@endforeach</tbody>
+                        <thead class="bg-[#f7f9f6] text-xs uppercase tracking-wide text-[#718078]"><tr>@foreach (['Sandi', 'Jenis Sampah', 'Kategori', 'Harga Acuan/kg', 'Diperbarui'] as $header)<th class="px-5 py-4 font-semibold">{{ $header }}</th>@endforeach</tr></thead>
+                        <tbody class="divide-y divide-[#edf0eb]">
+                            @forelse ($livePublicPrices as $sp)
+                                <tr class="text-[#40554b]">
+                                    <td class="px-5 py-4 font-semibold">{{ $sp->kode }}</td>
+                                    <td class="px-5 py-4">{{ $sp->jenis }}</td>
+                                    <td class="px-5 py-4">{{ $sp->kategori }}</td>
+                                    <td class="px-5 py-4">Rp {{ number_format((float) $sp->harga_acuan, 0, ',', '.') }}/kg</td>
+                                    <td class="px-5 py-4">{{ $sp->updated_at?->format('d M Y') ?? '-' }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-5 py-6 text-center text-[#738078]">Belum ada data sandi sampah.</td></tr>
+                            @endforelse
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -437,11 +469,44 @@
                             {{ session('error') }}
                         </div>
                     @endif
+                    @if (session('success'))
+                        <div class="rounded-xl border border-[#b7dec2] bg-[#edf7ef] px-4 py-3 text-xs font-medium text-[#1b5e3b]">
+                            {{ session('success') }}
+                        </div>
+                    @endif
                     <label class="block text-sm font-medium">Email atau username<input id="login-email" name="email" type="email" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="{{ old('email', 'nasabah@bss.uinsa.ac.id') }}"></label>
                     <label class="block text-sm font-medium">Kata sandi<input name="password" type="password" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="demobss"></label>
                     <button type="submit" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white">Masuk ke Portal →</button>
-                    <button type="button" class="w-full text-center text-sm font-medium text-[#087a59]">Lupa kata sandi?</button>
+                    <button type="button" onclick="document.getElementById('modal-lupa-sandi').classList.remove('hidden'); document.getElementById('modal-lupa-sandi').classList.add('flex');" class="w-full text-center text-sm font-medium text-[#087a59] hover:underline">Lupa kata sandi?</button>
                 </form>
+                <div id="modal-lupa-sandi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+                    <div class="w-full max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-[#edf0eb] pb-3">
+                            <div>
+                                <p class="text-xs font-semibold text-[#168262]">Reset Kata Sandi Mandiri</p>
+                                <h3 class="text-lg font-semibold">Lupa Kata Sandi (OTP Email)</h3>
+                            </div>
+                            <button type="button" onclick="document.getElementById('modal-lupa-sandi').classList.add('hidden')" class="rounded-lg p-1 text-sm text-[#738078] hover:bg-[#f4f7f3]">✕</button>
+                        </div>
+                        <form method="POST" action="{{ url('/lupa-sandi/otp') }}" class="space-y-3 border-b border-[#edf0eb] pb-4">
+                            @csrf
+                            <p class="text-xs text-[#738078]">Langkah 1: Minta kode OTP 6 digit ke email terdaftar Anda.</p>
+                            <div class="flex gap-2">
+                                <input type="email" name="email" required placeholder="Email terdaftar..." value="{{ old('email') }}" class="flex-1 rounded-xl border border-[#dce4dc] px-3 py-2 text-sm">
+                                <button type="submit" class="rounded-xl bg-[#087a59] px-4 py-2 text-xs font-semibold text-white hover:bg-[#066849]">Kirim OTP</button>
+                            </div>
+                        </form>
+                        <form method="POST" action="{{ url('/lupa-sandi/reset') }}" class="space-y-3">
+                            @csrf
+                            <p class="text-xs text-[#738078]">Langkah 2: Masukkan kode OTP dan kata sandi baru.</p>
+                            <label class="block text-xs font-medium">Email<input type="email" name="email" required value="{{ old('email') }}" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
+                            <label class="block text-xs font-medium">Kode OTP (6 digit)<input type="text" name="otp" required maxlength="6" minlength="6" placeholder="123456" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm tracking-widest"></label>
+                            <label class="block text-xs font-medium">Kata Sandi Baru<input type="password" name="password" required minlength="8" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
+                            <label class="block text-xs font-medium">Konfirmasi Kata Sandi Baru<input type="password" name="password_confirmation" required minlength="8" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
+                            <button type="submit" class="w-full rounded-xl bg-[#087a59] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Simpan Kata Sandi Baru</button>
+                        </form>
+                    </div>
+                </div>
                 <div class="mt-7 border-t border-[#edf0eb] pt-5">
                     <p class="text-center text-xs font-semibold uppercase tracking-widest text-[#859189]">Pratinjau desain portal</p>
                     <div class="mt-3 flex flex-wrap justify-center gap-2">@foreach (['Nasabah' => 'nasabah', 'Petugas Piket' => 'petugas', 'Bendahara' => 'bendahara', 'Admin' => 'admin', 'Ketua' => 'ketua'] as $label => $previewRole)<button type="button" data-role-btn data-role-label="Portal {{ $label }}" data-role-email="{{ $previewRole }}@bss.uinsa.ac.id" class="rounded-full border border-[#dce4dc] px-3 py-2 text-xs font-semibold text-[#37614e] hover:bg-[#f1f5ef]">{{ $label }}</button>@endforeach</div>
@@ -1092,16 +1157,129 @@
                         })();
                     </script>
                 @elseif (in_array($path, ['portal/bendahara/impor', 'portal/admin/impor'], true))
-                    <section><p class="text-sm font-semibold text-[#168262]">{{ $role['label'] }}</p><h1 class="mt-1 text-3xl font-semibold">{{ $path === 'portal/admin/impor' ? 'Impor Data Keanggotaan' : 'Impor Data Historis' }}</h1><p class="mt-2 max-w-3xl text-sm leading-6 text-[#738078]">{{ $path === 'portal/admin/impor' ? 'Unggah, petakan, validasi, dan tinjau data anggota baru atau hasil migrasi sebelum diimpor, tanpa membuat anggota satu per satu.' : 'Unggah Excel/CSV, validasi anomali, lalu tinjau sebelum impor.' }}</p></section>
+                    <section>
+                        <p class="text-sm font-semibold text-[#168262]">{{ $role['label'] }}</p>
+                        <h1 class="mt-1 text-3xl font-semibold">Impor Data Keanggotaan</h1>
+                        <p class="mt-2 max-w-3xl text-sm leading-6 text-[#738078]">Unggah file CSV sesuai template (<code>nama_lengkap, email, no_hp, nim_nip_identitas, kategori, alamat</code>), lakukan validasi dan pratinjau, lalu konfirmasi impor.</p>
+                    </section>
                     <section class="rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-7">
-                        <div class="grid gap-2 sm:grid-cols-5">@foreach (['Unggah File', 'Pemetaan Kolom', 'Validasi', 'Pratinjau', 'Impor'] as $step)<div class="rounded-xl {{ $loop->first ? 'bg-[#eaf4ed] text-[#087a59]' : 'bg-[#f7f9f6] text-[#758279]' }} p-3 text-center text-xs font-semibold"><span class="mx-auto mb-2 flex size-7 items-center justify-center rounded-full bg-white">{{ $loop->iteration }}</span>{{ $step }}</div>@endforeach</div>
-                        <div class="mt-7 rounded-2xl border-2 border-dashed border-[#cbd9cc] bg-[#f9fbf8] px-5 py-12 text-center">
+                        <div class="grid gap-2 sm:grid-cols-4">
+                            @foreach (['Unggah CSV', 'Validasi Kolom & Duplikat', 'Pratinjau Hasil', 'Konfirmasi Impor'] as $step)
+                                <div class="rounded-xl {{ $loop->first ? 'bg-[#eaf4ed] text-[#087a59]' : 'bg-[#f7f9f6] text-[#758279]' }} p-3 text-center text-xs font-semibold">
+                                    <span class="mx-auto mb-2 flex size-7 items-center justify-center rounded-full bg-white">{{ $loop->iteration }}</span>{{ $step }}
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="mt-7 rounded-2xl border-2 border-dashed border-[#cbd9cc] bg-[#f9fbf8] px-5 py-10 text-center">
                             <span class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#e7f2e9] text-2xl text-[#087a59]">↑</span>
-                            <h2 class="mt-4 text-lg font-semibold">{{ $path === 'portal/admin/impor' ? 'Unggah data keanggotaan' : 'Unggah arsip historis' }}</h2>
-                            <p class="mt-2 text-sm text-[#738078]">Format yang didukung: Excel atau CSV. Maksimal 10 MB.</p>
-                            <label class="mt-5 inline-flex cursor-pointer rounded-xl bg-[#087a59] px-5 py-3 text-sm font-semibold text-white">Pilih File<input type="file" accept=".csv,.xls,.xlsx" class="sr-only"></label>
+                            <h2 class="mt-4 text-lg font-semibold">Unggah data keanggotaan (.csv)</h2>
+                            <p class="mt-2 text-xs text-[#738078]">Kolom wajib: <code>nama_lengkap, email, no_hp</code>. Opsional: <code>nim_nip_identitas, kategori, alamat</code>.</p>
+                            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                                <input id="impor-file-input" type="file" accept=".csv,.txt" class="rounded-xl border border-[#dce4dc] bg-white px-3 py-2 text-xs">
+                                <button id="impor-preview-btn" type="button" class="rounded-xl bg-[#087a59] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Periksa &amp; Pratinjau</button>
+                            </div>
+                        </div>
+                        <div id="impor-feedback" class="mt-4 hidden rounded-xl px-4 py-3 text-sm"></div>
+                        <div id="impor-preview-box" class="mt-6 hidden space-y-4">
+                            <div class="grid gap-3 sm:grid-cols-3">
+                                <div class="rounded-xl bg-[#f5f8f4] p-4"><span class="text-xs text-[#738078]">Total Baris</span><strong id="imp-total" class="mt-1 block text-xl">0</strong></div>
+                                <div class="rounded-xl bg-[#e7f2e9] p-4"><span class="text-xs text-[#28704f]">Valid (Siap Diimpor)</span><strong id="imp-valid" class="mt-1 block text-xl text-[#087a59]">0</strong></div>
+                                <div class="rounded-xl bg-[#fdf2f2] p-4"><span class="text-xs text-[#b42318]">Ditolak / Duplikat</span><strong id="imp-tolak" class="mt-1 block text-xl text-[#b42318]">0</strong></div>
+                            </div>
+                            <div id="imp-errors-wrap" class="hidden overflow-x-auto rounded-xl border border-[#f2c6c2]">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-[#fdf2f2] text-[#b42318]"><tr><th class="px-3 py-2">Baris</th><th class="px-3 py-2">Email</th><th class="px-3 py-2">Alasan Ditolak</th></tr></thead>
+                                    <tbody id="imp-errors-body" class="divide-y divide-[#f8dada]"></tbody>
+                                </table>
+                            </div>
+                            <div class="flex justify-end">
+                                <button id="impor-confirm-btn" type="button" class="rounded-xl bg-[#087a59] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Konfirmasi &amp; Simpan Data Valid</button>
+                            </div>
                         </div>
                     </section>
+                    <script>
+                        (function () {
+                            const fileInput = document.getElementById('impor-file-input');
+                            const previewBtn = document.getElementById('impor-preview-btn');
+                            const confirmBtn = document.getElementById('impor-confirm-btn');
+                            const fb = document.getElementById('impor-feedback');
+                            const box = document.getElementById('impor-preview-box');
+                            if (!previewBtn || !fileInput) return;
+
+                            let lastPreview = null;
+
+                            function showMsg(msg, isError) {
+                                fb.textContent = msg;
+                                fb.className = 'mt-4 rounded-xl px-4 py-3 text-sm font-medium ' + (isError ? 'border border-[#f2c6c2] bg-[#fdf1f0] text-[#9a3b33]' : 'border border-[#b7dec2] bg-[#edf7ef] text-[#1b5e3b]');
+                                fb.classList.remove('hidden');
+                            }
+
+                            previewBtn.addEventListener('click', async function () {
+                                fb.classList.add('hidden');
+                                box.classList.add('hidden');
+                                if (!fileInput.files || !fileInput.files.length) {
+                                    showMsg('Pilih file CSV terlebih dahulu.', true);
+                                    return;
+                                }
+                                const fd = new FormData();
+                                fd.append('file', fileInput.files[0]);
+
+                                const res = await fetch('{{ url('/impor-keanggotaan/pratinjau') }}', {
+                                    method: 'POST',
+                                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                    body: fd
+                                });
+                                const data = await res.json();
+                                if (!res.ok) {
+                                    showMsg(data.message || 'Gagal memproses pratinjau file.', true);
+                                    return;
+                                }
+                                lastPreview = data;
+                                document.getElementById('imp-total').textContent = data.total_baris ?? 0;
+                                document.getElementById('imp-valid').textContent = data.jumlah_valid ?? 0;
+                                document.getElementById('imp-tolak').textContent = data.jumlah_tolak ?? 0;
+
+                                const errWrap = document.getElementById('imp-errors-wrap');
+                                const errBody = document.getElementById('imp-errors-body');
+                                errBody.innerHTML = '';
+                                if (data.invalid_rows && data.invalid_rows.length) {
+                                    data.invalid_rows.forEach(function (r) {
+                                        const tr = document.createElement('tr');
+                                        tr.innerHTML = '<td class="px-3 py-2">' + r.baris + '</td><td class="px-3 py-2">' + (r.email || '-') + '</td><td class="px-3 py-2">' + r.alasan + '</td>';
+                                        errBody.appendChild(tr);
+                                    });
+                                    errWrap.classList.remove('hidden');
+                                } else {
+                                    errWrap.classList.add('hidden');
+                                }
+                                confirmBtn.disabled = !(data.valid_rows && data.valid_rows.length);
+                                box.classList.remove('hidden');
+                            });
+
+                            if (confirmBtn) {
+                                confirmBtn.addEventListener('click', async function () {
+                                    if (!lastPreview) return;
+                                    const res = await fetch('{{ url('/impor-keanggotaan/konfirmasi') }}', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                        body: JSON.stringify({
+                                            nama_file: lastPreview.nama_file,
+                                            total_baris: lastPreview.total_baris,
+                                            valid_rows: lastPreview.valid_rows,
+                                            invalid_rows: lastPreview.invalid_rows || []
+                                        })
+                                    });
+                                    const data = await res.json();
+                                    if (!res.ok) {
+                                        showMsg(data.message || 'Gagal menyimpan data impor.', true);
+                                        return;
+                                    }
+                                    showMsg(data.message || ('Berhasil mengimpor ' + data.berhasil + ' anggota.'), false);
+                                    box.classList.add('hidden');
+                                });
+                            }
+                        })();
+                    </script>
                 @else
                     <section class="rounded-2xl border border-[#e3e9e2] bg-white p-8">
                         <h1 class="text-2xl font-semibold">Halaman tidak ditemukan</h1>

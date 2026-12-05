@@ -36,7 +36,8 @@
                         </td>
                         <td class="px-4 py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $statusBadge }}">{{ $u->status_akun }}</span></td>
                         <td class="whitespace-nowrap px-4 py-4">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="openEditUser({{ $u->id }}, '{{ addslashes($u->nama_lengkap) }}', '{{ $u->role }}')" class="text-xs font-semibold text-[#087a59] hover:underline">Edit</button>
                                 @if ($u->status_akun === 'Aktif' && $u->id !== auth()->id())
                                     <form method="POST" action="{{ url('/pengguna/' . $u->id . '/nonaktifkan') }}" onsubmit="return confirm('Nonaktifkan akun {{ addslashes($u->nama_lengkap) }}?')">
                                         @csrf
@@ -87,3 +88,32 @@
         </div>
     </form>
 </div>
+
+<div id="modal-edit-user" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <form id="form-edit-user" method="POST" class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+        @csrf
+        @method('PUT')
+        <div class="flex items-center justify-between"><h3 class="text-lg font-semibold">Edit Pengguna &amp; Peran</h3><button type="button" onclick="document.getElementById('modal-edit-user').classList.add('hidden')" class="text-sm text-[#738078]">✕</button></div>
+        <label class="block text-sm font-medium">Nama Lengkap<input id="edit-user-nama" type="text" name="nama_lengkap" required maxlength="120" class="mt-1.5 w-full rounded-xl border border-[#dce4dc] px-3 py-2.5"></label>
+        <label class="block text-sm font-medium">Role
+            <select id="edit-user-role" name="role" required class="mt-1.5 w-full rounded-xl border border-[#dce4dc] bg-white px-3 py-2.5">
+                @foreach (['nasabah', 'petugas_piket', 'bendahara', 'ketua', 'admin'] as $r)
+                    <option value="{{ $r }}">{{ ucfirst(str_replace('_', ' ', $r)) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="document.getElementById('modal-edit-user').classList.add('hidden')" class="rounded-xl border border-[#dce4dc] px-4 py-2 text-sm">Batal</button>
+            <button type="submit" class="rounded-xl bg-[#087a59] px-4 py-2 text-sm font-semibold text-white">Simpan Perubahan</button>
+        </div>
+    </form>
+</div>
+<script>
+function openEditUser(id, nama, role) {
+    document.getElementById('form-edit-user').action = '{{ url("/pengguna") }}/' + id;
+    document.getElementById('edit-user-nama').value = nama;
+    document.getElementById('edit-user-role').value = role;
+    const m = document.getElementById('modal-edit-user');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+</script>
