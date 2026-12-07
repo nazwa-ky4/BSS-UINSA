@@ -226,7 +226,11 @@ class PortalPagesWebTest extends TestCase
         $this->actingAs($ketua)->get('/portal/ketua/harga-acuan')->assertStatus(200);
 
         // Admin
-        $this->actingAs($admin)->get('/portal/admin/dashboard')->assertStatus(200);
+        $this->actingAs($admin)->get('/portal/admin/dashboard')
+            ->assertStatus(200)
+            ->assertSee('href="/portal/admin/audit"', false)
+            ->assertSee('id="modal-panduan"', false)
+            ->assertSee('data-open-panduan', false);
         $this->actingAs($admin)->get('/portal/admin/harga-acuan')->assertStatus(200);
         $this->actingAs($admin)->get('/portal/admin/pengguna')
             ->assertStatus(200)
@@ -237,5 +241,41 @@ class PortalPagesWebTest extends TestCase
         $this->actingAs($admin)->get('/portal/admin/audit')
             ->assertStatus(200)
             ->assertSee('TEST_AUDIT');
+    }
+
+    public function test_registration_login_and_admin_followup_links_render_correctly(): void
+    {
+        $this->get('/daftar')
+            ->assertStatus(200)
+            ->assertSee('7123456789')
+            ->assertSee('Bank Syariah Indonesia (BSI)')
+            ->assertSee('rekening-transfer-box')
+            ->assertSee('data-toggle-password', false);
+
+        $this->get('/masuk')
+            ->assertStatus(200)
+            ->assertSee('data-toggle-password', false);
+
+        $admin = $this->createUserWithRole('admin', 'admin-dash@test.local', 'Admin Dash');
+        \App\Models\LogImporKeanggotaan::create([
+            'nama_file' => 'arsip_uji.csv',
+            'total_baris' => 10,
+            'berhasil_disimpan' => 8,
+            'gagal_duplikat' => 2,
+            'ringkasan_error' => [],
+            'diimpor_oleh' => $admin->id,
+        ]);
+        AuditLog::create([
+            'user_id' => $admin->id,
+            'aksi' => 'UPDATE_USER',
+            'nama_tabel' => 'users',
+            'record_id' => $admin->id,
+        ]);
+
+        $response = $this->actingAs($admin)->get('/portal/admin/dashboard')->assertStatus(200);
+        $response->assertSee('href="/portal/admin/audit"', false);
+        $response->assertSee('href="/portal/admin/impor"', false);
+        $response->assertSee('href="/portal/admin/pengguna"', false);
+        $response->assertSee('Panduan Portal Admin');
     }
 }

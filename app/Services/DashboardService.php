@@ -94,6 +94,7 @@ class DashboardService
                     'Setoran '.($s->sandi?->jenis ?? 'Sampah').' ('.$s->kode_nota.')',
                     number_format((float) $s->berat_kg, 3, ',', '.').' kg · Estimasi Rp '.number_format((float) $s->estimasi_nilai, 0, ',', '.').' (tidak mengikat)',
                     $s->status,
+                    '/portal/nasabah/buku-tabungan',
                 ];
             }
 
@@ -107,6 +108,7 @@ class DashboardService
                     'Pencairan '.($p->no_pengajuan ?? ('PC-'.$p->id)),
                     'Rp '.number_format((float) $p->nominal, 0, ',', '.').' · '.$p->metode_pencairan,
                     $p->status,
+                    '/portal/nasabah/pencairan',
                 ];
             }
         }
@@ -125,6 +127,7 @@ class DashboardService
                 ],
             ],
             'activity' => $activity,
+            'activity_url' => '/portal/nasabah/buku-tabungan',
             'periodeBerjalan' => $periodeBerjalan,
         ];
     }
@@ -151,6 +154,7 @@ class DashboardService
             $s->kode_nota.' · '.($s->nasabah?->user?->nama_lengkap ?? '-'),
             ($s->sandi?->jenis ?? '-').' · '.number_format((float) $s->berat_kg, 3, ',', '.').' kg',
             $s->status,
+            '/portal/petugas_piket/riwayat-setoran',
         ])->all();
 
         return [
@@ -163,6 +167,7 @@ class DashboardService
                 ['Periode Terbentuk', (string) $periodeTerbentuk, 'Menunggu proses Bendahara/Ketua'],
             ],
             'activity' => $activity,
+            'activity_url' => '/portal/petugas_piket/riwayat-setoran',
             'periodeBerjalan' => $periodeBerjalan,
         ];
     }
@@ -180,6 +185,7 @@ class DashboardService
                 'Verifikasi '.$reg->nama_lengkap,
                 'Pendaftaran nasabah · '.$reg->metode_pembayaran,
                 'Menunggu',
+                '/portal/bendahara/pendaftaran',
             ];
         }
         foreach (PengajuanPencairan::with('nasabah.user')->whereIn('status', ['Diajukan', 'Disetujui'])->orderByDesc('id')->limit(2)->get() as $pc) {
@@ -187,6 +193,7 @@ class DashboardService
                 'Pencairan '.($pc->no_pengajuan ?? ('PC-'.$pc->id)),
                 ($pc->nasabah?->user?->nama_lengkap ?? '-').' · '.$this->rp($pc->nominal),
                 $pc->status,
+                '/portal/bendahara/pencairan',
             ];
         }
 
@@ -200,6 +207,7 @@ class DashboardService
                 ['Saldo Kas BSS', $this->rp($saldoKas), 'Dana Tabungan: '.$this->rp($danaTabungan)],
             ],
             'activity' => $activity,
+            'activity_url' => $pendingReg > 0 ? '/portal/bendahara/pendaftaran' : ($pendingPencairan > 0 ? '/portal/bendahara/pencairan' : '/portal/bendahara/pendaftaran'),
             'periodeBerjalan' => $periodeBerjalan,
         ];
     }
@@ -212,15 +220,38 @@ class DashboardService
         $totalImport = LogImporKeanggotaan::count();
         $auditToday = AuditLog::whereDate('created_at', now()->toDateString())->count();
 
-        $activity = AuditLog::with('user')
+        $activity = [];
+
+        $anomalyImports = LogImporKeanggotaan::where('gagal_duplikat', '>', 0)
             ->orderByDesc('id')
-            ->limit(4)
-            ->get()
-            ->map(fn ($log) => [
-                $log->aksi,
-                ($log->user?->nama_lengkap ?? 'Sistem').' · '.$log->nama_tabel,
-                'Tercatat',
-            ])->all();
+            ->limit(2)
+            ->get();
+
+        foreach ($anomalyImports as $imp) {
+            $activity[] = [
+                'Impor '.$imp->nama_file,
+                "{$imp->gagal_duplikat} baris ditandai gagal/duplikat dari {$imp->total_baris} baris",
+                'Periksa',
+                '/portal/admin/impor',
+            ];
+        }
+
+        $auditLimit = max(0, 4 - count($activity));
+        if ($auditLimit > 0) {
+            $logs = AuditLog::with('user')
+                ->orderByDesc('id')
+                ->limit($auditLimit)
+                ->get();
+
+            foreach ($logs as $log) {
+                $activity[] = [
+                    $log->aksi,
+                    ($log->user?->nama_lengkap ?? 'Sistem').' · '.$log->nama_tabel,
+                    'Tercatat',
+                    $this->adminTargetUrl($log->nama_tabel),
+                ];
+            }
+        }
 
         return [
             'title' => 'Dashboard Admin',
@@ -232,8 +263,20 @@ class DashboardService
                 ['Aktivitas Hari Ini', (string) $auditToday, 'Perubahan tercatat'],
             ],
             'activity' => $activity,
+            'activity_url' => '/portal/admin/audit',
             'periodeBerjalan' => $periodeBerjalan,
         ];
+    }
+
+    private function adminTargetUrl(?string $tableName): string
+    {
+        return match ($tableName) {
+            'users' => '/portal/admin/pengguna',
+            'sandi_sampah' => '/portal/admin/harga-acuan',
+            'log_impor_keanggotaan' => '/portal/admin/impor',
+            'buku_tabungan', 'mutasi_tabungan' => '/portal/admin/buku-tabungan',
+            default => '/portal/admin/audit',
+        };
     }
 
     private function ketuaDashboard(array $periodeBerjalan): array
@@ -254,6 +297,7 @@ class DashboardService
                 'Periode '.$p->kode_periode,
                 number_format((float) $p->total_berat_kg, 2, ',', '.').' kg · Hak Nasabah '.$this->rp($p->total_hak_nasabah),
                 $p->status,
+                '/portal/ketua/pengesahan',
             ])->all();
 
         return [
@@ -266,6 +310,7 @@ class DashboardService
                 ['Periode Final', (string) $periodeFinal, 'Total periode selesai'],
             ],
             'activity' => $activity,
+            'activity_url' => '/portal/ketua/pengesahan',
             'periodeBerjalan' => $periodeBerjalan,
         ];
     }

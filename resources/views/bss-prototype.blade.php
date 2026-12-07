@@ -37,7 +37,7 @@
             'label' => 'Bendahara',
             'menu' => [
                 ['Dashboard', '/portal/bendahara/dashboard'],
-                ['Pendaftaran · 12', '/portal/bendahara/pendaftaran'],
+                ['Pendaftaran', '/portal/bendahara/pendaftaran'],
                 ['Sandi dan Harga', '/portal/bendahara/harga-acuan'],
                 ['Periode Pengepulan', '/portal/bendahara/periode'],
                 ['Pencairan', '/portal/bendahara/pencairan'],
@@ -87,10 +87,11 @@
                 ['Sampah Menunggu Setoran', '42,50 kg', 'Estimasi Rupiah: Rp48.500,-'],
             ],
             'activity' => [
-                ['Setoran kardus tercatat', '2,50 kg · Estimasi Rp 2.500', 'Menunggu'],
-                ['Periode Mei II disahkan', 'Nilai pasti masuk ke Saldo Fix', 'Final'],
-                ['Pencairan PC-0042', 'Rp 25.000 melalui transfer', 'Dibayar'],
+                ['Setoran kardus tercatat', '2,50 kg · Estimasi Rp 2.500', 'Menunggu', '/portal/nasabah/buku-tabungan'],
+                ['Periode Mei II disahkan', 'Nilai pasti masuk ke Saldo Fix', 'Final', '/portal/nasabah/buku-tabungan'],
+                ['Pencairan PC-0042', 'Rp 25.000 melalui transfer', 'Dibayar', '/portal/nasabah/pencairan'],
             ],
+            'activity_url' => '/portal/nasabah/buku-tabungan',
         ],
         'petugas_piket' => [
             'title' => 'Dashboard Petugas',
@@ -102,10 +103,11 @@
                 ['Perlu Diperiksa', '2', 'Data membutuhkan perhatian'],
             ],
             'activity' => [
-                ['ST-240601 · Alya Rahma', 'Kardus · 2,50 kg', 'Menunggu'],
-                ['ST-240600 · M. Iqbal', 'Campuran · 5,20 kg', 'Menunggu'],
-                ['ST-240598 · Siti Aminah', 'Botol PET · 1,80 kg', 'Terkunci'],
+                ['ST-240601 · Alya Rahma', 'Kardus · 2,50 kg', 'Menunggu', '/portal/petugas_piket/riwayat-setoran'],
+                ['ST-240600 · M. Iqbal', 'Campuran · 5,20 kg', 'Menunggu', '/portal/petugas_piket/riwayat-setoran'],
+                ['ST-240598 · Siti Aminah', 'Botol PET · 1,80 kg', 'Terkunci', '/portal/petugas_piket/riwayat-setoran'],
             ],
+            'activity_url' => '/portal/petugas_piket/riwayat-setoran',
         ],
         'bendahara' => [
             'title' => 'Dashboard Bendahara',
@@ -117,10 +119,11 @@
                 ['Saldo Kas BSS', 'Rp 3.385.000', 'Posisi kas tercatat'],
             ],
             'activity' => [
-                ['Verifikasi Rizka Amalia', 'Bukti pembayaran telah diunggah', 'Periksa'],
-                ['Pencairan PC-0051', 'Alya Rahma · Rp 50.000', 'Diajukan'],
-                ['Periode Juni I 2025', 'Menunggu keputusan Ketua', 'Diajukan'],
+                ['Verifikasi Rizka Amalia', 'Bukti pembayaran telah diunggah', 'Periksa', '/portal/bendahara/pendaftaran'],
+                ['Pencairan PC-0051', 'Alya Rahma · Rp 50.000', 'Diajukan', '/portal/bendahara/pencairan'],
+                ['Periode Juni I 2025', 'Menunggu keputusan Ketua', 'Diajukan', '/portal/bendahara/periode'],
             ],
+            'activity_url' => '/portal/bendahara/pendaftaran',
         ],
         'admin' => [
             'title' => 'Dashboard Admin',
@@ -132,10 +135,11 @@
                 ['Aktivitas Hari Ini', '24', 'Perubahan tercatat'],
             ],
             'activity' => [
-                ['Impor arsip 2020', '7 baris ditandai anomali', 'Periksa'],
-                ['Pengguna USR-0182', 'Akun diaktifkan oleh Admin', 'Selesai'],
-                ['Parameter kapasitas', 'Diperbarui 2 jam lalu', 'Tercatat'],
+                ['Impor arsip 2020', '7 baris ditandai anomali', 'Periksa', '/portal/admin/impor'],
+                ['Pengguna USR-0182', 'Akun diaktifkan oleh Admin', 'Selesai', '/portal/admin/pengguna'],
+                ['Parameter kapasitas', 'Diperbarui 2 jam lalu', 'Tercatat', '/portal/admin/audit'],
             ],
+            'activity_url' => '/portal/admin/audit',
         ],
         'ketua' => [
             'title' => 'Dashboard Ketua',
@@ -147,10 +151,11 @@
                 ['Periode Final', '10', 'Tahun berjalan'],
             ],
             'activity' => [
-                ['Periode Juni I 2025', 'Nota Rp 1.850.000 · Selisih 0,80 kg', 'Tinjau'],
-                ['Laporan Mei 2025', 'Rekap bulanan telah Final', 'Tersedia'],
-                ['Posisi kas BSS', 'Terakhir diperbarui hari ini', 'Tercatat'],
+                ['Periode Juni I 2025', 'Nota Rp 1.850.000 · Selisih 0,80 kg', 'Tinjau', '/portal/ketua/pengesahan'],
+                ['Laporan Mei 2025', 'Rekap bulanan telah Final', 'Tersedia', '/portal/ketua/laporan'],
+                ['Posisi kas BSS', 'Terakhir diperbarui hari ini', 'Tercatat', '/portal/ketua/buku-kas'],
             ],
+            'activity_url' => '/portal/ketua/pengesahan',
         ],
     ];
 
@@ -340,7 +345,12 @@
                     <div class="mt-8 rounded-2xl bg-white/10 p-5">
                         <span class="text-sm text-white/70">Biaya pendaftaran</span>
                         <strong class="mt-1 block text-3xl">Rp 10.000</strong>
-                        <span class="mt-1 block text-sm text-white/70">Dibayarkan sesuai metode yang dipilih.</span>
+                        <span class="mt-1 block text-sm text-white/70">Dibayarkan tunai di loket atau transfer ke rekening resmi BSS:</span>
+                        <div class="mt-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs leading-5 text-white/90">
+                            <span class="block text-white/70">Bank Syariah Indonesia (BSI)</span>
+                            <strong class="text-sm tracking-wide text-white">7123456789</strong>
+                            <span class="block text-white/80">a.n. BSS UIN Sunan Ampel Surabaya</span>
+                        </div>
                     </div>
                 </section>
                 <form method="POST" action="{{ url('/daftar') }}" enctype="multipart/form-data" class="space-y-5 rounded-3xl border border-[#e3e9e2] bg-white p-6 shadow-sm sm:p-8">
@@ -372,14 +382,81 @@
                             </div>
                         @elseif ($step[0] === '2')
                             <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="text-sm font-medium">Kata sandi<input name="password" type="password" required minlength="8" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Minimal 8 karakter"></label>
-                                <label class="text-sm font-medium">Konfirmasi kata sandi<input name="password_confirmation" type="password" required minlength="8" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Ulangi kata sandi"></label>
+                                <label class="text-sm font-medium">Kata sandi
+                                    <div class="relative mt-2">
+                                        <input name="password" type="password" required minlength="8" class="w-full rounded-xl border border-[#dce4dc] px-4 py-3 pr-11 font-normal" placeholder="Minimal 8 karakter">
+                                        <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-3 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                                            <svg data-eye-open class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            <svg data-eye-closed class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                        </button>
+                                    </div>
+                                </label>
+                                <label class="text-sm font-medium">Konfirmasi kata sandi
+                                    <div class="relative mt-2">
+                                        <input name="password_confirmation" type="password" required minlength="8" class="w-full rounded-xl border border-[#dce4dc] px-4 py-3 pr-11 font-normal" placeholder="Ulangi kata sandi">
+                                        <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-3 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                                            <svg data-eye-open class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            <svg data-eye-closed class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                        </button>
+                                    </div>
+                                </label>
                             </div>
                         @else
                             <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="block text-sm font-medium">Metode pembayaran<select name="metode_pembayaran" required class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option value="">Pilih metode</option><option value="Tunai di loket" @selected(old('metode_pembayaran') === 'Tunai di loket')>Tunai di loket</option><option value="Transfer" @selected(old('metode_pembayaran') === 'Transfer')>Transfer</option></select></label>
+                                <label class="block text-sm font-medium">Metode pembayaran<select id="metode-pembayaran-select" name="metode_pembayaran" required class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option value="">Pilih metode</option><option value="Tunai di loket" @selected(old('metode_pembayaran') === 'Tunai di loket')>Tunai di loket</option><option value="Transfer" @selected(old('metode_pembayaran') === 'Transfer')>Transfer</option></select></label>
                                 <label class="block text-sm font-medium">Bukti pembayaran (JPG/PNG/PDF, maks 5MB)<input name="bukti_pembayaran" type="file" required accept=".jpg,.jpeg,.png,.pdf" class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-3 py-2.5 text-xs font-normal"></label>
                             </div>
+                            <div id="rekening-transfer-box" class="{{ old('metode_pembayaran') === 'Transfer' ? '' : 'hidden ' }}rounded-2xl border border-[#cfe3d4] bg-[#f3f9f4] p-4">
+                                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                                    <div>
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-[#168262]">Rekening Tujuan Transfer BSS</p>
+                                        <p class="mt-1 text-xs text-[#58675f]">Bank Syariah Indonesia (BSI)</p>
+                                        <p class="mt-0.5 text-lg font-bold tracking-wide text-[#173c32]" id="bss-rekening-number">7123456789</p>
+                                        <p class="text-xs text-[#58675f]">a.n. BSS UIN Sunan Ampel Surabaya · Nominal: <strong class="text-[#173c32]">Rp 10.000</strong></p>
+                                    </div>
+                                    <button type="button" id="copy-rekening-btn" class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#b9d8c2] bg-white px-3.5 py-2 text-xs font-semibold text-[#087a59] hover:bg-[#e8f3eb]">
+                                        <span id="copy-rekening-label">Salin Rekening</span>
+                                    </button>
+                                </div>
+                                <p class="mt-2.5 border-t border-[#dceadd] pt-2 text-xs text-[#58675f]">Silakan lakukan transfer biaya pendaftaran Rp 10.000 ke rekening di atas, lalu unggah bukti transfer pada kolom di atas.</p>
+                            </div>
+                            <script>
+                                (function () {
+                                    const selectEl = document.getElementById('metode-pembayaran-select');
+                                    const boxEl = document.getElementById('rekening-transfer-box');
+                                    const copyBtn = document.getElementById('copy-rekening-btn');
+                                    const copyLabel = document.getElementById('copy-rekening-label');
+                                    const rekEl = document.getElementById('bss-rekening-number');
+                                    if (!selectEl || !boxEl) return;
+
+                                    function syncBox() {
+                                        boxEl.classList.toggle('hidden', selectEl.value !== 'Transfer');
+                                    }
+
+                                    selectEl.addEventListener('change', syncBox);
+                                    syncBox();
+
+                                    if (copyBtn && rekEl && copyLabel) {
+                                        copyBtn.addEventListener('click', function () {
+                                            const text = rekEl.textContent.trim();
+                                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                                navigator.clipboard.writeText(text).catch(function () {});
+                                            } else {
+                                                const ta = document.createElement('textarea');
+                                                ta.value = text;
+                                                document.body.appendChild(ta);
+                                                ta.select();
+                                                try { document.execCommand('copy'); } catch (err) {}
+                                                document.body.removeChild(ta);
+                                            }
+                                            copyLabel.textContent = 'Tersalin!';
+                                            setTimeout(function () {
+                                                copyLabel.textContent = 'Salin Rekening';
+                                            }, 2000);
+                                        });
+                                    }
+                                })();
+                            </script>
                             <label class="flex items-start gap-3 text-sm leading-6 text-[#58675f]"><input type="checkbox" required class="mt-1 accent-[#087a59]">Saya menyatakan data yang diisi benar dan siap mengikuti proses verifikasi. (Jika sebelumnya ditolak, gunakan email yang sama untuk registrasi ulang).</label>
                         @endif
                     @endforeach
@@ -475,7 +552,15 @@
                         </div>
                     @endif
                     <label class="block text-sm font-medium">Email atau username<input id="login-email" name="email" type="email" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="{{ old('email', 'nasabah@bss.uinsa.ac.id') }}"></label>
-                    <label class="block text-sm font-medium">Kata sandi<input name="password" type="password" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" value="demobss"></label>
+                    <label class="block text-sm font-medium">Kata sandi
+                        <div class="relative mt-2">
+                            <input name="password" type="password" required class="w-full rounded-xl border border-[#dce4dc] px-4 py-3 pr-11 font-normal" value="demobss">
+                            <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-3 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                                <svg data-eye-open class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg data-eye-closed class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                            </button>
+                        </div>
+                    </label>
                     <button type="submit" class="w-full rounded-xl bg-[#087a59] px-5 py-3.5 font-semibold text-white">Masuk ke Portal →</button>
                     <button type="button" onclick="document.getElementById('modal-lupa-sandi').classList.remove('hidden'); document.getElementById('modal-lupa-sandi').classList.add('flex');" class="w-full text-center text-sm font-medium text-[#087a59] hover:underline">Lupa kata sandi?</button>
                 </form>
@@ -501,8 +586,24 @@
                             <p class="text-xs text-[#738078]">Langkah 2: Masukkan kode OTP dan kata sandi baru.</p>
                             <label class="block text-xs font-medium">Email<input type="email" name="email" required value="{{ old('email') }}" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
                             <label class="block text-xs font-medium">Kode OTP (6 digit)<input type="text" name="otp" required maxlength="6" minlength="6" placeholder="123456" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm tracking-widest"></label>
-                            <label class="block text-xs font-medium">Kata Sandi Baru<input type="password" name="password" required minlength="8" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
-                            <label class="block text-xs font-medium">Konfirmasi Kata Sandi Baru<input type="password" name="password_confirmation" required minlength="8" class="mt-1 w-full rounded-xl border border-[#dce4dc] px-3 py-2 text-sm"></label>
+                            <label class="block text-xs font-medium">Kata Sandi Baru
+                                <div class="relative mt-1">
+                                    <input type="password" name="password" required minlength="8" class="w-full rounded-xl border border-[#dce4dc] px-3 py-2 pr-10 text-sm">
+                                    <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-2.5 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                                        <svg data-eye-open class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg data-eye-closed class="hidden size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                    </button>
+                                </div>
+                            </label>
+                            <label class="block text-xs font-medium">Konfirmasi Kata Sandi Baru
+                                <div class="relative mt-1">
+                                    <input type="password" name="password_confirmation" required minlength="8" class="w-full rounded-xl border border-[#dce4dc] px-3 py-2 pr-10 text-sm">
+                                    <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-2.5 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                                        <svg data-eye-open class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg data-eye-closed class="hidden size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                    </button>
+                                </div>
+                            </label>
                             <button type="submit" class="w-full rounded-xl bg-[#087a59] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#066849]">Simpan Kata Sandi Baru</button>
                         </form>
                     </div>
@@ -558,6 +659,7 @@
                     <summary class="cursor-pointer list-none rounded-lg border border-[#dce4dc] px-3 py-2 text-sm font-semibold text-[#37614e]">Menu</summary>
                     <nav class="absolute right-0 top-12 z-30 flex w-64 flex-col rounded-xl border border-[#e3e9e2] bg-white p-2 shadow-xl">
                         @foreach ($role['menu'] as $item)<a class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#f1f5ef]" href="{{ $item[1] }}">{{ $item[0] }}</a>@endforeach
+                        <button type="button" data-open-panduan class="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#087a59] hover:bg-[#f1f5ef]">Panduan Portal</button>
                         <form method="POST" action="{{ url('/keluar') }}" class="inline">@csrf<button type="submit" class="rounded-lg px-3 py-2.5 text-sm text-[#9a483e] hover:bg-red-50 w-full text-left">Keluar dari portal</button></form>
                     </nav>
                 </details>
@@ -578,7 +680,7 @@
                 <div class="rounded-2xl bg-[#f2f7f1] p-4">
                     <strong class="text-sm">Butuh bantuan?</strong>
                     <p class="mt-1 text-xs leading-5 text-[#748078]">Lihat panduan penggunaan portal BSS.</p>
-                    <button type="button" class="mt-3 text-xs font-semibold text-[#087a59]">Buka panduan →</button>
+                    <button type="button" data-open-panduan class="mt-3 text-xs font-semibold text-[#087a59] hover:underline">Buka panduan →</button>
                 </div>
                 <form method="POST" action="{{ url('/keluar') }}" class="mt-4">@csrf<button type="submit" class="block px-2 py-2 text-sm font-medium text-[#9a483e] w-full text-left">Keluar dari portal</button></form>
             </div>
@@ -611,11 +713,11 @@
                         <div class="rounded-2xl border border-[#e3e9e2] bg-white p-5 sm:p-6">
                             <div class="flex items-start justify-between gap-4">
                                 <div><h2 class="text-lg font-semibold">Perlu Ditindaklanjuti</h2><p class="mt-1 text-sm text-[#738078]">Informasi terbaru sesuai kewenangan Anda.</p></div>
-                                <a class="text-sm font-semibold text-[#087a59]" href="{{ $role['menu'][1][1] }}">Lihat semua →</a>
+                                <a class="text-sm font-semibold text-[#087a59] hover:underline" href="{{ $dl['activity_url'] ?? $role['menu'][1][1] }}">Lihat semua →</a>
                             </div>
                             <div class="mt-5 divide-y divide-[#edf0eb]">
                                 @foreach ($dl['activity'] as $activity)
-                                    <a class="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0" href="{{ $role['menu'][1][1] }}">
+                                    <a class="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0 hover:opacity-80" href="{{ $activity[3] ?? $dl['activity_url'] ?? $role['menu'][1][1] }}">
                                         <span><strong class="block text-sm">{{ $activity[0] }}</strong><span class="mt-1 block text-xs text-[#738078]">{{ $activity[1] }}</span></span>
                                         <span class="shrink-0 rounded-full bg-[#edf6ee] px-3 py-1 text-xs font-semibold text-[#28704f]">{{ $activity[2] }}</span>
                                     </a>
@@ -1287,6 +1389,116 @@
                         <a class="mt-5 inline-block rounded-xl bg-[#087a59] px-4 py-3 text-sm font-semibold text-white" href="/portal/{{ $roleKey }}/dashboard">Buka Dashboard</a>
                     </section>
                 @endif
+                    @php
+                        $panduanByRole = [
+                            'nasabah' => [
+                                'subtitle' => 'Panduan Portal Nasabah',
+                                'steps' => [
+                                    ['Pantau Saldo Tabungan', 'Buka menu Buku Tabungan untuk melihat Saldo Fix (nilai pasti hasil periode final), Saldo Ditahan (pengajuan pencairan yang belum selesai), dan Saldo Tersedia.'],
+                                    ['Setoran Menunggu Pengepulan', 'Setiap setoran sampah yang Anda serahkan dicatat Petugas Piket dengan nilai estimasi (tidak mengikat) sampai periode pengepulan mencapai cut-off 1.000 kg dan disahkan Ketua.'],
+                                    ['Ajukan Pencairan Saldo', 'Masuk ke menu Pencairan Saldo, pilih nominal sesuai Saldo Tersedia dan metode pencairan. Setelah disetujui Bendahara, tunjukkan kode verifikasi 12 karakter saat serah terima.'],
+                                    ['Cek Sandi & Harga Acuan', 'Lihat daftar kode, jenis sampah, dan harga acuan terbaru di menu Sandi dan Harga sebagai referensi sebelum menyetor.'],
+                                ],
+                            ],
+                            'petugas_piket' => [
+                                'subtitle' => 'Panduan Portal Petugas Piket',
+                                'steps' => [
+                                    ['Catat Setoran Nasabah', 'Buka menu Input Setoran, pilih nasabah aktif, tambahkan satu atau lebih jenis sandi sampah beserta berat (mendukung hingga 3 angka desimal, misal 2,500 kg).'],
+                                    ['Pantau Riwayat & Void', 'Di menu Riwayat Setoran, Anda dapat memeriksa setoran yang sudah dicatat dan melakukan Void dengan alasan wajib jika terjadi salah catat sebelum periode dikunci.'],
+                                    ['Pantau Cut-Off 1.000 kg', 'Dashboard menampilkan akumulasi berat setoran terbuka menuju ambang batas 1.000 kg yang otomatis membentuk periode pengepulan.'],
+                                ],
+                            ],
+                            'bendahara' => [
+                                'subtitle' => 'Panduan Portal Bendahara',
+                                'steps' => [
+                                    ['Verifikasi Pendaftaran', 'Periksa calon nasabah baru dan bukti pembayaran Rp 10.000 pada menu Pendaftaran. Verifikasi akan otomatis mengaktifkan akun dan menerbitkan nomor rekening BSS.'],
+                                    ['Kelola Periode Pengepulan', 'Pada menu Periode Pengepulan, input nota penjualan pengepul dan tarif final per sandi sampah, lalu ajukan ke Ketua untuk pengesahan.'],
+                                    ['Proses Pencairan Nasabah', 'Setujui atau tolak pengajuan di menu Pencairan, lalu validasi kode verifikasi nasabah saat serah terima dana hingga status Selesai.'],
+                                    ['Catat Kas & Laporan', 'Kelola arus pemasukan/pengeluaran operasional di Kas BSS (terpisah dari Dana Tabungan Nasabah) serta ekspor rekap di menu Rekap & Laporan.'],
+                                ],
+                            ],
+                            'admin' => [
+                                'subtitle' => 'Panduan Portal Admin',
+                                'steps' => [
+                                    ['Kelola Sandi & Harga Acuan', 'Tambah, ubah, atau nonaktifkan master sandi sampah dan harga acuan di menu Sandi dan Harga. Perubahan tercatat otomatis di Log Aktivitas.'],
+                                    ['Kelola Pengguna & Peran', 'Atur akun pengguna, peran, status aktif/nonaktif, serta reset password pengguna melalui menu Pengguna & Peran.'],
+                                    ['Koreksi Buku Tabungan', 'Jika diperlukan penyesuaian saldo nasabah, lakukan melalui menu Buku Tabungan Nasabah dengan alasan koreksi yang jelas untuk jejak audit.'],
+                                    ['Impor Data & Audit Log', 'Unggah dan pratinjau data keanggotaan lama di Impor Data Keanggotaan, serta pantau seluruh perubahan sistem di Log Aktivitas.'],
+                                ],
+                            ],
+                            'ketua' => [
+                                'subtitle' => 'Panduan Portal Ketua BSS',
+                                'steps' => [
+                                    ['Pengesahan Periode Pengepulan', 'Tinjau periode berstatus Diajukan pada menu Pengesahan Periode, periksa nilai nota pengepul dan tarif final, lalu sahkan agar hak nasabah masuk ke Saldo Fix.'],
+                                    ['Pemantauan Keuangan', 'Pantau kondisi tabungan nasabah di Buku Tabungan dan posisi dana operasional di Buku Kas BSS secara terpisah.'],
+                                    ['Rekap Laporan & Audit', 'Lihat serta ekspor laporan keuangan berkala di Rekap & Laporan dan awasi aktivitas sistem melalui Audit Log.'],
+                                ],
+                            ],
+                        ];
+                        $panduanAktif = $panduanByRole[$roleKey] ?? $panduanByRole['nasabah'];
+                    @endphp
+                    <div id="modal-panduan" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-panduan-title">
+                        <div class="w-full max-w-lg rounded-2xl border border-[#e3e9e2] bg-white p-6 shadow-xl">
+                            <div class="flex items-start justify-between gap-4 border-b border-[#edf0eb] pb-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-[#168262]">{{ $panduanAktif['subtitle'] }}</p>
+                                    <h3 id="modal-panduan-title" class="mt-0.5 text-lg font-semibold text-[#1d2d25]">Panduan Penggunaan Portal BSS</h3>
+                                </div>
+                                <button type="button" id="modal-panduan-close" class="rounded-lg p-1 text-sm text-[#738078] hover:bg-[#f4f7f3]" aria-label="Tutup panduan">✕</button>
+                            </div>
+                            <div class="mt-4 max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+                                @foreach ($panduanAktif['steps'] as $idx => $pStep)
+                                    <div class="rounded-xl border border-[#edf0eb] bg-[#f8faf7] p-3.5">
+                                        <div class="flex items-start gap-3">
+                                            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#e7f2e9] text-xs font-bold text-[#087a59]">{{ $idx + 1 }}</span>
+                                            <div>
+                                                <h4 class="text-sm font-semibold text-[#1d2d25]">{{ $pStep[0] }}</h4>
+                                                <p class="mt-1 text-xs leading-5 text-[#58675f]">{{ $pStep[1] }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                <p class="rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900">
+                                    Catatan: Harga acuan bersifat estimasi hingga periode pengepulan disahkan. Jika mengalami kendala akun atau teknis, silakan hubungi Pengurus / Admin BSS UINSA.
+                                </p>
+                            </div>
+                            <div class="mt-5 flex justify-end">
+                                <button type="button" id="modal-panduan-ok" class="rounded-xl bg-[#087a59] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066348]">Tutup</button>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        (function () {
+                            const modal = document.getElementById('modal-panduan');
+                            const closeBtn = document.getElementById('modal-panduan-close');
+                            const okBtn = document.getElementById('modal-panduan-ok');
+                            if (!modal) return;
+
+                            function openPanduan() {
+                                modal.classList.remove('hidden');
+                                modal.classList.add('flex');
+                            }
+
+                            function closePanduan() {
+                                modal.classList.add('hidden');
+                                modal.classList.remove('flex');
+                            }
+
+                            document.addEventListener('click', function (e) {
+                                if (e.target.closest('[data-open-panduan]')) {
+                                    openPanduan();
+                                }
+                            });
+                            if (closeBtn) closeBtn.addEventListener('click', closePanduan);
+                            if (okBtn) okBtn.addEventListener('click', closePanduan);
+                            modal.addEventListener('click', function (e) {
+                                if (e.target === modal) closePanduan();
+                            });
+                            document.addEventListener('keydown', function (e) {
+                                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePanduan();
+                            });
+                        })();
+                    </script>
                     <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
                         <div class="w-full max-w-md rounded-2xl border border-[#e3e9e2] bg-white p-6 shadow-xl">
                             <div class="flex items-start justify-between gap-4 border-b border-[#edf0eb] pb-3">
@@ -1365,5 +1577,24 @@
         </div>
     </div>
 @endif
+<script>
+    (function () {
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-toggle-password]');
+            if (!btn) return;
+            const wrap = btn.parentElement;
+            const input = wrap ? wrap.querySelector('input') : null;
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
+            const eyeOpen = btn.querySelector('[data-eye-open]');
+            const eyeClosed = btn.querySelector('[data-eye-closed]');
+            if (eyeOpen) eyeOpen.classList.toggle('hidden', show);
+            if (eyeClosed) eyeClosed.classList.toggle('hidden', !show);
+        });
+    })();
+</script>
 </body>
 </html>

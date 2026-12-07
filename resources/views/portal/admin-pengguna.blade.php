@@ -81,7 +81,15 @@
                 @foreach (['Mahasiswa', 'Dosen', 'Tenaga Kependidikan'] as $kat)<option>{{ $kat }}</option>@endforeach
             </select>
         </label>
-        <label class="block text-sm font-medium">Password<input type="password" name="password" required minlength="8" class="mt-1.5 w-full rounded-xl border border-[#dce4dc] px-3 py-2.5"></label>
+        <label class="block text-sm font-medium">Password
+            <div class="relative mt-1.5">
+                <input type="password" name="password" required minlength="8" class="w-full rounded-xl border border-[#dce4dc] px-3 py-2.5 pr-10">
+                <button type="button" data-toggle-password class="absolute inset-y-0 right-0 flex items-center px-3 text-[#6b7971] hover:text-[#087a59]" aria-label="Lihat kata sandi" aria-pressed="false">
+                    <svg data-eye-open class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg data-eye-closed class="hidden size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+            </div>
+        </label>
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="document.getElementById('modal-tambah-user').classList.add('hidden')" class="rounded-xl border border-[#dce4dc] px-4 py-2 text-sm">Batal</button>
             <button type="submit" class="rounded-xl bg-[#087a59] px-4 py-2 text-sm font-semibold text-white">Simpan</button>
