@@ -13,12 +13,14 @@ class SandiSampah extends Model
         'jenis',
         'kategori',
         'harga_acuan',
+        'margin_per_kg',
         'is_active',
         'updated_by',
     ];
 
     protected $casts = [
         'harga_acuan' => 'decimal:2',
+        'margin_per_kg' => 'decimal:2',
         'is_active' => 'boolean',
     ];
 

@@ -21,8 +21,8 @@
             ],
         ],
         'petugas_piket' => [
-            'name' => 'Fikri Ramadhan',
-            'initials' => 'FR',
+            'name' => 'Holisatul Hasanah',
+            'initials' => 'HH',
             'label' => 'Petugas Piket',
             'menu' => [
                 ['Dashboard', '/portal/petugas_piket/dashboard'],
@@ -32,8 +32,8 @@
             ],
         ],
         'bendahara' => [
-            'name' => 'Nabila Putri',
-            'initials' => 'NP',
+            'name' => 'Iffat Taliidah Naajiah',
+            'initials' => 'IT',
             'label' => 'Bendahara',
             'menu' => [
                 ['Dashboard', '/portal/bendahara/dashboard'],
@@ -48,8 +48,8 @@
             ],
         ],
         'admin' => [
-            'name' => 'Dimas Akbar',
-            'initials' => 'DA',
+            'name' => 'Mohamad Wildan Asrofi',
+            'initials' => 'MW',
             'label' => 'Admin',
             'menu' => [
                 ['Dashboard', '/portal/admin/dashboard'],
@@ -61,11 +61,12 @@
             ],
         ],
         'ketua' => [
-            'name' => 'Dr. Ahmad Fauzan',
-            'initials' => 'DA',
+            'name' => 'Ahmad Syafiq Indrajati',
+            'initials' => 'AS',
             'label' => 'Ketua',
             'menu' => [
                 ['Dashboard', '/portal/ketua/dashboard'],
+                ['Tarif Margin', '/portal/ketua/margin'],
                 ['Pengesahan Periode', '/portal/ketua/pengesahan'],
                 ['Buku Tabungan', '/portal/ketua/buku-tabungan'],
                 ['Sandi dan Harga', '/portal/ketua/harga-acuan'],
@@ -313,6 +314,7 @@
         'portal/bendahara/periode' => 'Periode Pengepulan',
         'portal/bendahara/impor' => 'Impor Data Historis',
         'portal/admin/impor' => 'Impor Data Keanggotaan',
+        'portal/ketua/margin' => 'Kelola Tarif Margin',
     ];
     $pageTitle = $tablePage['title'] ?? $screenTitles[$path] ?? $dashboard['title'];
 @endphp
@@ -765,6 +767,8 @@
                     @include('portal.bendahara-pendaftaran')
                 @elseif (in_array($path, ['portal/bendahara/periode', 'portal/ketua/pengesahan']))
                     @include('portal.periode')
+                @elseif ($path === 'portal/ketua/margin')
+                    @include('portal.ketua-margin')
                 @elseif (in_array($path, ['portal/bendahara/kas', 'portal/ketua/buku-kas']))
                     @include('portal.bendahara-kas')
                 @elseif ($path === 'portal/admin/pengguna')

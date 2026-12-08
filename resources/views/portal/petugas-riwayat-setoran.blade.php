@@ -14,6 +14,7 @@
                     <th class="px-4 py-4 font-semibold">Kode Nota</th>
                     <th class="px-4 py-4 font-semibold">Tanggal</th>
                     <th class="px-4 py-4 font-semibold">Nasabah</th>
+                    <th class="px-4 py-4 font-semibold">Petugas Piket</th>
                     <th class="px-4 py-4 font-semibold">Sandi</th>
                     <th class="px-4 py-4 font-semibold">Berat</th>
                     <th class="px-4 py-4 font-semibold">Estimasi (Tidak Mengikat)</th>
@@ -35,6 +36,7 @@
                         <td class="px-4 py-4 font-semibold">{{ $s->kode_nota }}</td>
                         <td class="px-4 py-4">{{ \Carbon\Carbon::parse($s->tanggal_setor)->format('d M Y') }}</td>
                         <td class="px-4 py-4">{{ $s->nasabah?->user?->nama_lengkap ?? '-' }}</td>
+                        <td class="px-4 py-4">{{ $s->petugas?->nama_lengkap ?? '-' }}</td>
                         <td class="px-4 py-4">{{ $s->sandi?->kode }} — {{ $s->sandi?->jenis }}</td>
                         <td class="px-4 py-4">{{ number_format((float) $s->berat_kg, 3, ',', '.') }} kg</td>
                         <td class="px-4 py-4">Rp {{ number_format((float) $s->estimasi_nilai, 0, ',', '.') }}</td>
@@ -44,6 +46,7 @@
                                 $setoranDetail = [
                                     ['label' => 'Kode Nota', 'value' => $s->kode_nota],
                                     ['label' => 'Nasabah', 'value' => $s->nasabah?->user?->nama_lengkap ?? '-'],
+                                    ['label' => 'Petugas Piket', 'value' => $s->petugas?->nama_lengkap ?? '-'],
                                     ['label' => 'Sandi', 'value' => ($s->sandi?->kode ?? '-') . ' — ' . ($s->sandi?->jenis ?? '-')],
                                     ['label' => 'Berat', 'value' => number_format((float) $s->berat_kg, 3, ',', '.') . ' kg'],
                                     ['label' => 'Estimasi', 'value' => 'Rp ' . number_format((float) $s->estimasi_nilai, 0, ',', '.')],
@@ -55,14 +58,14 @@
                                 <button type="button" class="lihat-detail-btn text-xs font-semibold text-[#087a59] hover:underline"
                                     data-title="Setoran {{ $s->kode_nota }}"
                                     data-detail='@json($setoranDetail)'>Lihat detail</button>
-                                @if ($s->status === 'Tercatat' && $s->periode_id === null)
+                                @if ($s->status === 'Tercatat' && $s->periode_id === null && $s->petugas_id === auth()->id())
                                     <button type="button" onclick="openVoidModal({{ $s->id }}, '{{ $s->kode_nota }}')" class="text-xs font-semibold text-[#b42318] hover:underline">Void</button>
                                 @endif
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-[#738078]">Belum ada setoran yang dicatat.</td></tr>
+                    <tr><td colspan="9" class="px-4 py-8 text-center text-sm text-[#738078]">Belum ada setoran yang dicatat.</td></tr>
                 @endforelse
             </tbody>
         </table>

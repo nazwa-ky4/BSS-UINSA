@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@bss.uinsa.ac.id'],
             [
-                'nama_lengkap' => 'Dimas Akbar',
+                'nama_lengkap' => 'Mohamad Wildan Asrofi',
                 'password_hash' => $defaultPassword,
                 'role' => 'admin',
                 'status_akun' => 'Aktif',
@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
         $ketua = User::firstOrCreate(
             ['email' => 'ketua@bss.uinsa.ac.id'],
             [
-                'nama_lengkap' => 'Dr. Ahmad Fauzan',
+                'nama_lengkap' => 'Ahmad Syafiq Indrajati',
                 'password_hash' => $defaultPassword,
                 'role' => 'ketua',
                 'status_akun' => 'Aktif',
@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
         $bendahara = User::firstOrCreate(
             ['email' => 'bendahara@bss.uinsa.ac.id'],
             [
-                'nama_lengkap' => 'Nabila Putri',
+                'nama_lengkap' => 'Iffat Taliidah Naajiah',
                 'password_hash' => $defaultPassword,
                 'role' => 'bendahara',
                 'status_akun' => 'Aktif',
@@ -59,7 +59,27 @@ class DatabaseSeeder extends Seeder
         $petugas = User::firstOrCreate(
             ['email' => 'petugas@bss.uinsa.ac.id'],
             [
-                'nama_lengkap' => 'Fikri Ramadhan',
+                'nama_lengkap' => 'Holisatul Hasanah',
+                'password_hash' => $defaultPassword,
+                'role' => 'petugas_piket',
+                'status_akun' => 'Aktif',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'rizqi@bss.uinsa.ac.id'],
+            [
+                'nama_lengkap' => 'Ahmad Rizqi Murtadlo',
+                'password_hash' => $defaultPassword,
+                'role' => 'petugas_piket',
+                'status_akun' => 'Aktif',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'chandra@bss.uinsa.ac.id'],
+            [
+                'nama_lengkap' => 'Chandra Dwi Purwanti',
                 'password_hash' => $defaultPassword,
                 'role' => 'petugas_piket',
                 'status_akun' => 'Aktif',

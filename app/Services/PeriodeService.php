@@ -92,14 +92,16 @@ class PeriodeService
                 $beratSandi = Money::add($beratSandi, (string) $item->berat_kg, 3);
             }
 
-            $hargaAcuan = $sandis->get($sandiId)?->harga_acuan ?? $items->first()->harga_acuan_snapshot;
+            $sandiModel = $sandis->get($sandiId);
+            $hargaAcuan = $sandiModel?->harga_acuan ?? $items->first()->harga_acuan_snapshot;
+            $defaultMargin = $sandiModel?->margin_per_kg;
 
             PeriodeTarifSandi::create([
                 'periode_id' => $periode->id,
                 'sandi_id' => $sandiId,
                 'total_berat_sandi_kg' => $beratSandi,
                 'harga_acuan_periode' => Money::roundRupiah((string) $hargaAcuan),
-                'tarif_margin_per_kg' => null,
+                'tarif_margin_per_kg' => $defaultMargin !== null ? Money::roundRupiah((string) $defaultMargin) : null,
                 'harga_fix_per_kg' => null,
             ]);
         }

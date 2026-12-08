@@ -7,6 +7,7 @@ use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KasController;
 use App\Http\Controllers\KoreksiController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\MarginController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PencairanController;
 use App\Http\Controllers\PendaftaranController;
@@ -86,10 +87,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/impor-keanggotaan/konfirmasi', [ImporController::class, 'confirm']);
     });
 
-    // Periode Pengepulan & Laporan Keuangan (Ketua & Bendahara)
-    Route::middleware('role:ketua,bendahara')->group(function () {
+    // Pengelolaan Margin & Pengesahan Tarif Periode (Hanya Ketua)
+    Route::middleware('role:ketua')->group(function () {
+        Route::post('/margin/kategori', [MarginController::class, 'updateKategori']);
+        Route::put('/margin/sandi/{id}', [MarginController::class, 'updateSandi']);
         Route::post('/periode/{id}/tarif', [PeriodeController::class, 'updateTarif']);
         Route::post('/periode/{id}/finalisasi', [PeriodeController::class, 'finalisasi']);
+    });
+
+    // Laporan Keuangan (Ketua & Bendahara)
+    Route::middleware('role:ketua,bendahara')->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index']);
         Route::get('/laporan/ekspor', [LaporanController::class, 'export']);
     });
@@ -208,14 +215,19 @@ Route::middleware('auth')->get('/portal/{role}/{page}', function (\Illuminate\Ht
     }
 
     if ($role === 'petugas_piket' && $page === 'riwayat-setoran') {
-        $viewData['riwayatSetoran'] = \App\Models\SetoranSampah::with(['nasabah.user', 'sandi', 'periode'])
-            ->where('petugas_id', $user->id)
+        $viewData['riwayatSetoran'] = \App\Models\SetoranSampah::with(['nasabah.user', 'sandi', 'periode', 'petugas'])
             ->orderByDesc('id')
             ->paginate(25);
     }
 
     if ($role === 'bendahara' && $page === 'pendaftaran') {
         $viewData['pendaftaranList'] = \App\Models\PendaftaranNasabah::orderByDesc('id')->paginate(25);
+    }
+
+    if ($role === 'ketua' && $page === 'margin') {
+        $viewData['sandiList'] = \App\Models\SandiSampah::orderBy('kategori')
+            ->orderBy('kode')
+            ->get();
     }
 
     if (($role === 'bendahara' && $page === 'periode') || ($role === 'ketua' && $page === 'pengesahan')) {
@@ -285,5 +297,6 @@ Route::middleware('auth')->get('/portal/{role}/{page}', function (\Illuminate\Ht
         'pengguna',
         'audit',
         'pengesahan',
+        'margin',
         'buku-kas',
     ]);
