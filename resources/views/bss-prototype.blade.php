@@ -288,6 +288,17 @@
 
     $isPortal = str_starts_with($path, 'portal/');
     $role = $roles[$roleKey] ?? $roles['nasabah'];
+    if ($isPortal && auth()->check()) {
+        $authUser = auth()->user();
+        $displayName = trim((string) ($authUser->nama_lengkap ?? '')) ?: $role['name'];
+        $nameParts = preg_split('/\s+/', $displayName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $initials = '';
+        foreach (array_slice($nameParts, 0, 2) as $part) {
+            $initials .= strtoupper(mb_substr($part, 0, 1));
+        }
+        $role['name'] = $displayName;
+        $role['initials'] = $initials !== '' ? $initials : $role['initials'];
+    }
     $dashboard = $dashboardData[$roleKey] ?? $dashboardData['nasabah'];
     $tablePage = $tablePages[$path] ?? null;
     $screenTitles = [
@@ -377,8 +388,8 @@
                                 <label class="text-sm font-medium">Kategori<select name="kategori" required class="mt-2 w-full rounded-xl border border-[#dce4dc] bg-white px-4 py-3 font-normal"><option value="">Pilih kategori</option>@foreach (['Mahasiswa', 'Dosen', 'Tenaga Kependidikan', 'Tendik'] as $kat)<option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ $kat }}</option>@endforeach</select></label>
                                 <label class="text-sm font-medium">Email<input name="email" type="email" value="{{ old('email') }}" required maxlength="120" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="nama@email.com"></label>
                                 <label class="text-sm font-medium">Nomor kontak<input name="no_hp" value="{{ old('no_hp') }}" required maxlength="25" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="08xxxxxxxxxx"></label>
-                                <label class="text-sm font-medium">NIM / NIP / No. Identitas<input name="nim_nip_identitas" value="{{ old('nim_nip_identitas') }}" maxlength="40" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Opsional"></label>
-                                <label class="text-sm font-medium">Alamat<input name="alamat" value="{{ old('alamat') }}" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Alamat domisili"></label>
+                                <label class="text-sm font-medium">NIM / NIP / No. Identitas<input name="nim_nip_identitas" value="{{ old('nim_nip_identitas') }}" required maxlength="40" class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Masukkan NIM / NIP / No. Identitas"></label>
+                                <label class="text-sm font-medium">Alamat<input name="alamat" value="{{ old('alamat') }}" required class="mt-2 w-full rounded-xl border border-[#dce4dc] px-4 py-3 font-normal" placeholder="Alamat domisili"></label>
                             </div>
                         @elseif ($step[0] === '2')
                             <div class="grid gap-4 sm:grid-cols-2">
@@ -1594,6 +1605,32 @@
             if (eyeOpen) eyeOpen.classList.toggle('hidden', show);
             if (eyeClosed) eyeClosed.classList.toggle('hidden', !show);
         });
+    })();
+
+    (function () {
+        function refreshCsrfTokens() {
+            if (!document.querySelector('input[name="_token"]')) return;
+            fetch('{{ url('/csrf-token') }}', {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (!data || !data.token) return;
+                    document.querySelectorAll('input[name="_token"]').forEach(function (input) {
+                        input.value = data.token;
+                    });
+                })
+                .catch(function () {});
+        }
+
+        setInterval(refreshCsrfTokens, 15 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                refreshCsrfTokens();
+            }
+        });
+        window.addEventListener('focus', refreshCsrfTokens);
     })();
 </script>
 </body>

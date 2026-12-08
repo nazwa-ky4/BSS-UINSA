@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\DomainException;
+use App\Mail\RegistrationStatusMail;
 use App\Models\BukuTabungan;
 use App\Models\Nasabah;
 use App\Models\PendaftaranNasabah;
@@ -12,6 +13,8 @@ use App\Support\CodeGenerator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class RegistrationService
@@ -81,7 +84,7 @@ class RegistrationService
 
     public function verify(int $id, User $bendahara): array
     {
-        return DB::transaction(function () use ($id, $bendahara) {
+        $result = DB::transaction(function () use ($id, $bendahara) {
             $pendaftaran = PendaftaranNasabah::lockForUpdate()->findOrFail($id);
 
             if ($pendaftaran->status_pendaftaran !== 'Menunggu Verifikasi') {
@@ -158,11 +161,22 @@ class RegistrationService
                 'buku_tabungan' => $bukuTabungan,
             ];
         });
+
+        $this->sendRegistrationNotification(
+            $result['pendaftaran']->email,
+            new RegistrationStatusMail(
+                namaLengkap: $result['pendaftaran']->nama_lengkap,
+                status: 'Aktif',
+                noRekening: $result['nasabah']->no_rekening,
+            )
+        );
+
+        return $result;
     }
 
     public function reject(int $id, User $bendahara, string $alasan): PendaftaranNasabah
     {
-        return DB::transaction(function () use ($id, $bendahara, $alasan) {
+        $pendaftaran = DB::transaction(function () use ($id, $bendahara, $alasan) {
             $pendaftaran = PendaftaranNasabah::lockForUpdate()->findOrFail($id);
 
             if ($pendaftaran->status_pendaftaran !== 'Menunggu Verifikasi') {
@@ -197,5 +211,28 @@ class RegistrationService
 
             return $pendaftaran->fresh();
         });
+
+        $this->sendRegistrationNotification(
+            $pendaftaran->email,
+            new RegistrationStatusMail(
+                namaLengkap: $pendaftaran->nama_lengkap,
+                status: 'Ditolak',
+                alasanPenolakan: $alasan,
+            )
+        );
+
+        return $pendaftaran;
+    }
+
+    private function sendRegistrationNotification(string $email, RegistrationStatusMail $mail): void
+    {
+        try {
+            Mail::to($email)->send($mail);
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email notifikasi pendaftaran nasabah.', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

@@ -8,9 +8,11 @@
     @foreach ([
         ['Nama lengkap', $u->nama_lengkap ?? '-'],
         ['Email', $u->email ?? '-'],
-        ['Nomor HP', $u->nasabah?->no_hp ?? '-'],
+        ['Nomor HP', $u->nasabah?->no_hp ?? $u->no_hp ?? '-'],
+        ['NIM / NIP / Identitas', $u->nasabah?->nim_nip_identitas ?? '-'],
         ['Kategori', $u->nasabah?->kategori ?? '-'],
         ['Nomor rekening', $u->nasabah?->no_rekening ?? '-'],
+        ['Alamat', $u->nasabah?->alamat ?? '-'],
         ['Status akun', $u->status_akun ?? '-'],
     ] as $field)
         <div class="rounded-xl bg-[#f7f9f6] p-4">

@@ -39,7 +39,7 @@
                         <td class="px-4 py-4">{{ $reg->metode_pembayaran ?? '-' }}</td>
                         <td class="px-4 py-4">
                             @if ($reg->bukti_bayar_path)
-                                <a href="{{ asset('storage/' . $reg->bukti_bayar_path) }}" target="_blank" class="text-xs font-semibold text-[#1d4ed8] hover:underline">Lihat</a>
+                                <a href="{{ url('/pendaftaran/' . $reg->id . '/bukti-bayar') }}" target="_blank" class="text-xs font-semibold text-[#1d4ed8] hover:underline">Lihat</a>
                             @else
                                 <span class="text-xs text-[#738078]">-</span>
                             @endif
@@ -118,7 +118,7 @@ $pendaftaranMap = collect($pendaftaranList?->items() ?? [])->mapWithKeys(functio
             'nim' => $r->nim_nip_identitas ?? '-',
             'kat' => ($r->kategori ?? '-') . ' · ' . ($r->metode_pembayaran ?? '-'),
             'alamat' => $r->alamat ?? '-',
-            'bukti' => $r->bukti_bayar_path ? asset('storage/' . $r->bukti_bayar_path) : null,
+            'bukti' => $r->bukti_bayar_path ? url('/pendaftaran/' . $r->id . '/bukti-bayar') : null,
             'status' => $r->status_pendaftaran,
         ],
     ];

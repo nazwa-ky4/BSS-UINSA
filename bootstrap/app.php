@@ -25,6 +25,24 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $request) {
-            return ApiExceptionRenderer::render($e, $request);
+            $apiResponse = ApiExceptionRenderer::render($e, $request);
+            if ($apiResponse !== null) {
+                return $apiResponse;
+            }
+
+            if (
+                $e instanceof \Illuminate\Session\TokenMismatchException
+                || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() === 419)
+            ) {
+                if ($request->is('keluar')) {
+                    return redirect('/masuk')->with('error', 'Sesi Anda telah berakhir. Silakan masuk kembali.');
+                }
+
+                return redirect()->back()
+                    ->withInput($request->except(['password', 'password_confirmation', '_token']))
+                    ->with('error', 'Sesi halaman telah kedaluwarsa karena terlalu lama tidak aktif. Silakan kirim ulang.');
+            }
+
+            return null;
         });
     })->create();

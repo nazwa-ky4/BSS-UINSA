@@ -30,6 +30,9 @@ Route::post('/daftar', [PendaftaranController::class, 'store']);
 
 Route::post('/lupa-sandi/otp', [PasswordResetController::class, 'requestOtp']);
 Route::post('/lupa-sandi/reset', [PasswordResetController::class, 'resetPassword']);
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+});
 
 Route::get('/{page}', function () {
     return view('bss');
@@ -39,6 +42,7 @@ Route::get('/{page}', function () {
 Route::middleware('auth')->group(function () {
     // Pendaftaran (Bendahara)
     Route::middleware('role:bendahara')->group(function () {
+        Route::get('/pendaftaran/{id}/bukti-bayar', [PendaftaranController::class, 'buktiBayar']);
         Route::post('/pendaftaran/{id}/verifikasi', [PendaftaranController::class, 'verify']);
         Route::post('/pendaftaran/{id}/tolak', [PendaftaranController::class, 'reject']);
 

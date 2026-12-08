@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\DomainException;
+use App\Models\PendaftaranNasabah;
 use App\Services\RegistrationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class PendaftaranController extends Controller
@@ -26,10 +28,10 @@ class PendaftaranController extends Controller
             'nama_lengkap' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120'],
             'no_hp' => ['required', 'string', 'max:25'],
-            'nim_nip_identitas' => ['nullable', 'string', 'max:40'],
-            'kategori' => ['nullable', 'in:Mahasiswa,Dosen,Tenaga Kependidikan,Tendik'],
-            'alamat' => ['nullable', 'string'],
-            'metode_pembayaran' => ['nullable', 'in:Tunai di loket,Transfer'],
+            'nim_nip_identitas' => ['required', 'string', 'max:40'],
+            'kategori' => ['required', 'in:Mahasiswa,Dosen,Tenaga Kependidikan,Tendik'],
+            'alamat' => ['required', 'string'],
+            'metode_pembayaran' => ['required', 'in:Tunai di loket,Transfer'],
             'password' => ['required', 'min:8', 'confirmed'],
             'bukti_pembayaran' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
@@ -45,6 +47,26 @@ class PendaftaranController extends Controller
 
             return back()->withInput()->with('error', 'Terjadi kesalahan saat mengirim pendaftaran.');
         }
+    }
+
+    public function buktiBayar(int $id)
+    {
+        $pendaftaran = PendaftaranNasabah::findOrFail($id);
+        $disk = config('bss.upload.disk', 'local');
+
+        if (! $pendaftaran->bukti_bayar_path) {
+            abort(404, 'Berkas bukti bayar tidak ditemukan.');
+        }
+
+        if (Storage::disk($disk)->exists($pendaftaran->bukti_bayar_path)) {
+            return Storage::disk($disk)->response($pendaftaran->bukti_bayar_path);
+        }
+
+        if ($disk !== 'public' && Storage::disk('public')->exists($pendaftaran->bukti_bayar_path)) {
+            return Storage::disk('public')->response($pendaftaran->bukti_bayar_path);
+        }
+
+        abort(404, 'Berkas bukti bayar tidak ditemukan.');
     }
 
     public function verify(Request $request, int $id)
